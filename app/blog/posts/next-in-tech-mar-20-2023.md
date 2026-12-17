@@ -2,6 +2,7 @@
 title: 'Next in Tech - Mar. 20, 2023'
 publishedAt: '2023-03-20'
 summary: 'Next in Tech - Mar. 20, 2023'
+cover: 'https://res.cloudinary.com/dz3c2rl2o/image/upload/v1704142856/media/NextInTechMar202023.png'
 ---
 
 GM and Happy Monday! Let’s dive right into last week’s hottest stories:

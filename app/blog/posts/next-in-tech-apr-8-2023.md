@@ -2,6 +2,7 @@
 title: 'Next in Tech - Apr. 8, 2023'
 publishedAt: '2023-04-08'
 summary: 'Next in Tech - Apr. 8, 2023'
+cover: 'https://res.cloudinary.com/dz3c2rl2o/image/upload/v1704142854/media/NextInTechApr82023.png'
 ---
 
 _Check out the piece and_ [_accompanying free launch NFT_](https://www.launchcaster.xyz/x/farcaster/642c8e0f72311cfd1f49a920) _I shipped earlier this week about_ [_product launch NFTs_](https://dylsteck.substack.com/p/product-launch-nfts)_!_

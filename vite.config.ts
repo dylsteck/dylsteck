@@ -4,6 +4,7 @@ import viteReact from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { nitro } from 'nitro/vite'
 import { cloudflare } from '@cloudflare/vite-plugin'
+import { studioDevPlugin } from './app/studio/dev-plugin.ts'
 
 const isNodeTarget = process.env.DEPLOY_TARGET === 'node'
 
@@ -28,6 +29,7 @@ export default defineConfig({
     ],
   },
   plugins: [
+    studioDevPlugin(),
     isNodeTarget
       ? nitro()
       : cloudflare({ viteEnvironment: { name: 'ssr' } }),

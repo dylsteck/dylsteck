@@ -2,6 +2,7 @@
 title: 'Internet OS'
 publishedAt: '2023-03-09'
 summary: 'How the Internet will become a part of the operating system and what that looks like.'
+cover: 'https://res.cloudinary.com/dz3c2rl2o/image/upload/v1704142853/media/InternetOS.png'
 ---
 
 __How the Internet will become a part of the operating system and what that looks like.__

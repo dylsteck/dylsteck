@@ -2,6 +2,7 @@
 title: 'Next in Tech - Mar. 4, 2023'
 publishedAt: '2023-03-04'
 summary: 'Next in Tech - Mar. 4, 2023'
+cover: 'https://res.cloudinary.com/dz3c2rl2o/image/upload/v1704142856/media/NextInTechMar42023.png'
 ---
 
 Happy Saturday and welcome back to Next in Tech! Hope everyone had a great week. We're back with many new developments after a short hiatus last week:

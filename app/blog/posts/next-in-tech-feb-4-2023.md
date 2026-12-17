@@ -2,6 +2,7 @@
 title: 'Next in Tech - Feb. 4, 2023'
 publishedAt: '2023-02-04'
 summary: 'Next in Tech - Feb. 4, 2023'
+cover: 'https://res.cloudinary.com/dz3c2rl2o/image/upload/v1704142854/media/NextInTechFeb42023.png'
 ---
 
 Happy Saturday and welcome back to Next in Tech! This week I’m covering Twitter’s new API access rules, OpenAI advancements, and even a new app from the Instagram co-founders. Let’s dive in:

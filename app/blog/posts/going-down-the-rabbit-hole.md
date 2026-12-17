@@ -2,6 +2,7 @@
 title: 'Going Down the Rabbit Hole'
 publishedAt: '2022-10-31'
 summary: 'Going Down the Rabbit Hole'
+cover: 'https://res.cloudinary.com/dz3c2rl2o/image/upload/v1704142863/media/RabbitHoleBanner.jpg'
 ---
 
 _Building a new way to browse using your history_

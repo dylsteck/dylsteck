@@ -2,6 +2,7 @@
 title: '2023 Recap'
 publishedAt: '2024-01-04'
 summary: 'My 2023 was defined by two things: a move to LA and going all in on projects'
+cover: 'https://res.cloudinary.com/dz3c2rl2o/image/upload/v1704345283/media/2023-recap-og-image.png'
 ---
 
 My 2023 was defined by two things: **a move to LA and going all in on projects.**

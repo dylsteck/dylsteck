@@ -7,7 +7,7 @@ import ArticleOutline from '../components/article-outline'
 import DetailPanelToolbar from '../components/detail-panel-toolbar'
 import { usePanelLayout } from '../components/panel-layout-context'
 import { formatDate, getBlogPosts } from '../blog/utils'
-import { posts } from '../blog/posts/posts'
+import { postYear } from '../content/document'
 import { extractArticleSections, type ArticleSection } from '../lib/headings'
 import { appUrl, bannerImg, createMiniAppEmbed } from '../sitemap'
 
@@ -17,6 +17,7 @@ type BlogData = {
   summary: string
   publishedAt: string
   image?: string
+  cover?: string
   serialized: MDXRemoteSerializeResult
   postYear: number
   sections: ArticleSection[]
@@ -28,11 +29,7 @@ const getBlogData = createServerFn({ method: 'GET' })
     const post = getBlogPosts().find((p) => p.slug === id)
     if (!post) return null
 
-    const postItem = posts.find((p) => p.id === id)
     const serialized = await serialize(post.content)
-    const postYear = new Date(
-      postItem?.date || post.metadata.publishedAt
-    ).getFullYear()
 
     return {
       slug: post.slug,
@@ -40,8 +37,9 @@ const getBlogData = createServerFn({ method: 'GET' })
       summary: post.metadata.summary,
       publishedAt: post.metadata.publishedAt,
       image: post.metadata.image,
+      cover: post.metadata.cover,
       serialized,
-      postYear,
+      postYear: postYear(post.metadata.publishedAt),
       sections: extractArticleSections(post.content),
     }
   })
@@ -58,15 +56,14 @@ export const Route = createFileRoute('/_panels/blog/$id')({
     if (!loaderData) {
       return { meta: [{ title: 'Not found | Dylan Steck' }] }
     }
-    const { title, summary: description, publishedAt, postYear } = loaderData
+    const { title, summary: description, publishedAt, postYear, cover } = loaderData
     const id = params.id
     const useLegacyImage = postYear <= 2023
-    const postItem = posts.find((p) => p.id === id)
     const ogImage = useLegacyImage
-      ? postItem?.banner || bannerImg
+      ? cover || bannerImg
       : `${appUrl}/api/og/blog/${id}`
     const miniappImage = useLegacyImage
-      ? postItem?.banner || bannerImg
+      ? cover || bannerImg
       : `${appUrl}/api/og/blog/${id}?miniapp=true`
     const miniAppEmbed = JSON.stringify(
       createMiniAppEmbed('Read Post', miniappImage, `${appUrl}/blog/${id}`)
@@ -109,7 +106,11 @@ function BlogPost() {
     datePublished: new Date(data.publishedAt).toISOString(),
     dateModified: new Date(data.publishedAt).toISOString(),
     description: data.summary,
-    image: data.image ? [`${appUrl}${data.image}`] : [bannerImg],
+    image: data.cover
+      ? [data.cover]
+      : data.image
+        ? [`${appUrl}${data.image}`]
+        : [bannerImg],
     url: `${appUrl}/blog/${data.slug}`,
     author: [
       {

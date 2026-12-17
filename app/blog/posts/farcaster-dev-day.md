@@ -2,6 +2,7 @@
 title: 'Farcaster Dev Day'
 publishedAt: '2024-09-27'
 summary: 'A recap from the inaugural Farcaster Dev Day in Venice Beach, CA.'
+cover: 'https://res.cloudinary.com/dz3c2rl2o/image/upload/v1727418648/media/farcaster-dev-day-sept-27-24.png'
 ---
 
 Yesterday was the inaugural Farcaster Developer Day, an event I was glad to have been able to attend and think was needed as a time for developers to re-group and focus on the tasks ahead for the protocol & its growing ecosystem. Before I go further into my recap/analysis of the event, I want to give a huge shout-out to [Ted](https://warpcast.com/ted) for organizing the entire event and doing an amazing job executing as always; I'd also be remiss if I didn't give a shout-out to [Warpcast](https://warpcast.com)/[Merkle](https://merklemanufactory.com/) for sponsoring the event and being so open to answering our questions all throughout!

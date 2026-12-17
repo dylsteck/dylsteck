@@ -1,12 +1,7 @@
 import { allGalleryItems } from 'app/components/gallery/items'
+import { parsePostFile } from 'app/content/document'
+import type { PostMetadata } from 'app/content/types'
 import { GalleryItemType } from 'app/types'
-
-type Metadata = {
-  title: string
-  publishedAt: string
-  summary: string
-  image?: string
-}
 
 const blogPostFiles = import.meta.glob('./posts/*.md', {
   query: '?raw',
@@ -20,24 +15,6 @@ const extraMarkdownFiles = import.meta.glob('../../*.md', {
   eager: true,
 }) as Record<string, string>
 
-function parseFrontmatter(fileContent: string) {
-  let frontmatterRegex = /---\s*([\s\S]*?)\s*---/
-  let match = frontmatterRegex.exec(fileContent)
-  let frontMatterBlock = match![1]
-  let content = fileContent.replace(frontmatterRegex, '').trim()
-  let frontMatterLines = frontMatterBlock.trim().split('\n')
-  let metadata: Partial<Metadata> = {}
-
-  frontMatterLines.forEach((line) => {
-    let [key, ...valueArr] = line.split(': ')
-    let value = valueArr.join(': ').trim()
-    value = value.replace(/^['"](.*)['"]$/, '$1')
-    metadata[key.trim() as keyof Metadata] = value
-  })
-
-  return { metadata: metadata as Metadata, content }
-}
-
 function slugFromPath(filePath: string) {
   const fileName = filePath.split('/').pop() ?? filePath
   return fileName.replace(/\.md$/, '')
@@ -45,13 +22,19 @@ function slugFromPath(filePath: string) {
 
 export function getBlogPosts() {
   return Object.entries(blogPostFiles).map(([filePath, rawContent]) => {
-    const { metadata, content } = parseFrontmatter(rawContent)
+    const parsed = parsePostFile(rawContent)
     return {
-      metadata,
+      metadata: parsed.metadata satisfies PostMetadata,
       slug: slugFromPath(filePath),
-      content,
+      content: parsed.content,
+      blocks: parsed.blocks,
+      frontmatterRaw: parsed.frontmatterRaw,
     }
   })
+}
+
+export function getPublishedBlogPosts() {
+  return getBlogPosts().filter((post) => post.metadata.status !== 'draft')
 }
 
 export function getRootMarkdownFiles() {
@@ -106,6 +89,17 @@ export function processMarkdownComponents(content: string): string {
   // Replace Tweet components with text references
   processed = processed.replace(/<Tweet\s+id="([^"]+)"\s*\/>/g, (match, id) => {
     return `[Tweet: https://x.com/x/status/${id}]`;
+  });
+
+  processed = processed.replace(/<YouTube\s+id="([^"]+)"\s*\/>/g, (match, id) => {
+    return `[Video: https://www.youtube.com/watch?v=${id}]`;
+  });
+
+  processed = processed.replace(/<Comparison\s+([^>]*?)\/>/g, (match, attrs) => {
+    const read = (name: string) => attrs.match(new RegExp(`${name}="([^"]*)"`))?.[1] ?? ''
+    const beforeLabel = read('beforeLabel') || 'Before'
+    const afterLabel = read('afterLabel') || 'After'
+    return `${beforeLabel}: ${read('before')}\n\n${afterLabel}: ${read('after')}`
   });
 
   // Replace Cast components with text references

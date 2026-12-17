@@ -2,6 +2,7 @@
 title: 'Next in Tech - Mar. 25, 2023'
 publishedAt: '2023-03-25'
 summary: 'Next in Tech - Mar. 25, 2023'
+cover: 'https://res.cloudinary.com/dz3c2rl2o/image/upload/v1704142857/media/NextInTechMar252023.png'
 ---
 
 From the SEC warning to Coinbase and the arrest of Do Kwon, to the TikTok CEO's congressional hearing and OpenAI's ChatGPT plugin store, here's what's Next in Tech:

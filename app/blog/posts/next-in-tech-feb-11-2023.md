@@ -2,6 +2,7 @@
 title: 'Next in Tech - Feb. 11, 2023'
 publishedAt: '2023-02-11'
 summary: 'Next in Tech - Feb. 11, 2023'
+cover: 'https://res.cloudinary.com/dz3c2rl2o/image/upload/v1704142856/media/NextInTechFeb112023.png'
 ---
 
 Welcome back to Next in Tech, I hope everyone had a great week!

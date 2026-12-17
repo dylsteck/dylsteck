@@ -2,6 +2,7 @@
 title: 'Crypto Super App'
 publishedAt: '2024-05-18'
 summary: 'Why everyone wants it but nobody is building it'
+cover: 'https://res.cloudinary.com/dz3c2rl2o/image/upload/v1716068782/media/crypto-super-app-og-image.png'
 ---
 
 If you're in crypto or spend time on platforms like [Farcaster](https://farcaster.xyz), you might've heard folks talk about the idea of a crypto super app -- the industry's (hypothetical) equivalent of a [WeChat](https://wechat.com)-like app that contains a bunch of mini programs that the user can use without leaving the super app. This app's "user profile" would be a wallet(or collection of wallets), social graphs would be automatically imported from protocols like Farcaster or [Lens](https://lens.xyz), and crypto-enabled features would just feel built in(copy an action from your group chat, connect your wallet anywhere, tip crypto in a livestream, mint a NFT, etc). However, there's one big problem with this idea: **everyone wants it but nobody is building it.**

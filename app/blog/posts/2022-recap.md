@@ -2,6 +2,7 @@
 title: '2022 Recap'
 publishedAt: '2023-01-05'
 summary: '2022 Recap'
+cover: 'https://res.cloudinary.com/dz3c2rl2o/image/upload/v1704142851/media/2022Recap.png'
 ---
 
 

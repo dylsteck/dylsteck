@@ -2,6 +2,7 @@
 title: 'When Wallets Meet Social'
 publishedAt: '2025-07-30'
 summary: 'Why wallets are turning into social apps and social apps are turning into wallets'
+cover: 'https://res.cloudinary.com/dz3c2rl2o/image/upload/v1753843913/media/when-wallets-meet-social-jul-30.png'
 ---
 
 Wallets are turning into social apps and social apps are turning into wallets. But under the hood this crossing of paths could change not just how we use crypto, but how we use the Internet.

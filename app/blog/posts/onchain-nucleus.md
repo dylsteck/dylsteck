@@ -2,6 +2,7 @@
 title: 'Onchain Nucleus'
 publishedAt: '2024-01-20'
 summary: 'Read about why I think DAOs have a coordination problem and what an onchain nucleus can do to solve it'
+cover: 'https://res.cloudinary.com/dz3c2rl2o/image/upload/v1705785983/media/onchain-nucleus-og-image.png'
 ---
 
 DAOs have a _coordination problem_. For most DAOs, this coordination problem is shown in two ways:

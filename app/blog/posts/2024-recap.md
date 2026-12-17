@@ -2,6 +2,7 @@
 title: '2024 Recap'
 publishedAt: '2025-01-07'
 summary: 'An overview of everything I built and consumed in 2024'
+cover: 'https://res.cloudinary.com/dz3c2rl2o/image/upload/v1736270857/media/2024-recap-jan-7-25.png'
 ---
 
 In 2024 I went deeper and deeper into the crypto, particularly Farcaster, community and probably [wrote the most code I ever have in one year](https://github.com/dylsteck?tab=overview&from=2024-12-01&to=2024-12-31). Here's a recap of everything I did and consumed in 2024, as well as some thoughts going into 2025:

@@ -1,7 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { appUrl } from '../lib/site'
-import { getBlogPosts, processMarkdownComponents } from '../blog/utils'
-import { posts } from '../blog/posts/posts'
+import { getPublishedBlogPosts, processMarkdownComponents } from '../blog/utils'
 
 function escapeXml(unsafe: string): string {
   return unsafe.replace(/[<>&'"]/g, (c: string): string => {
@@ -53,7 +52,7 @@ export const Route = createFileRoute('/rss')({
   server: {
     handlers: {
       GET: async () => {
-        const allBlogs = getBlogPosts()
+        const allBlogs = getPublishedBlogPosts()
         const itemsXml = allBlogs
           .sort((a, b) => {
             if (
@@ -64,21 +63,23 @@ export const Route = createFileRoute('/rss')({
             return 1
           })
           .map((post: any) => {
-            const postItem = posts.find((p) => p.id === post.slug)
             const description = post.metadata.summary
               ? escapeXml(post.metadata.summary)
               : ''
             const fullContent = post.content ? processMarkdownForRSS(post.content) : ''
-            const imageUrl = postItem?.banner ?? ''
+            const imageUrl = post.metadata.cover ?? ''
             const imageType = imageUrl.endsWith('.png')
               ? 'image/png'
               : 'image/jpeg'
+            const enclosure = imageUrl
+              ? `<enclosure url="${imageUrl}" type="${imageType}" />`
+              : ''
             return `<item>
           <title>${post.metadata.title}</title>
           <link>${`${appUrl}/blog/${post.slug}`}</link>
           <description>${description}</description>
           <content:encoded><![CDATA[${fullContent}]]></content:encoded>
-          <enclosure url="${imageUrl}" type="${imageType}" />
+          ${enclosure}
           <pubDate>${new Date(post.metadata.publishedAt).toUTCString()}</pubDate>
         </item>`
           })

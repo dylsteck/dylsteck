@@ -1,13 +1,13 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { appUrl } from '../lib/site'
-import { getBlogPosts } from '../blog/utils'
+import { getPublishedBlogPosts } from '../blog/utils'
 import { videos as videosList } from '../video/videos'
 
 export const Route = createFileRoute('/sitemap.xml')({
   server: {
     handlers: {
       GET: async () => {
-        const blogs = getBlogPosts().map((post) => ({
+        const blogs = getPublishedBlogPosts().map((post) => ({
           url: `${appUrl}/blog/${post.slug}`,
           lastModified: post.metadata.publishedAt,
         }))

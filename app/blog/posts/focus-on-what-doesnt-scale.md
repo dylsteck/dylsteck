@@ -2,6 +2,7 @@
 title: 'Focus On What Doesn't Scale'
 publishedAt: '2023-06-04'
 summary: 'Focus On What Doesn't Scale'
+cover: 'https://res.cloudinary.com/dz3c2rl2o/image/upload/v1704142853/media/FocusOnWhatDoesntScale.png'
 ---
 
 *This is an opinion piece for the [SayMore + FarCon Essay Contest](https://saymore.tv/contest) on what I believe the future of the Farcaster protocol should be.* 

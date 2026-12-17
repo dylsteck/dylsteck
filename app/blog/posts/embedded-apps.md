@@ -2,6 +2,7 @@
 title: 'Embedded apps'
 publishedAt: '2025-10-21'
 summary: 'An update on how app stores are forming inside of other apps, both in crypto and AI'
+cover: 'https://res.cloudinary.com/dz3c2rl2o/image/upload/v1760931475/media/embedded-apps-oct-21.png'
 ---
 
 New tech paradigms require ways for end users to access them in order for their consumer usage to truly blow up, and both crypto and AI are getting this with their own embedded app stores. 

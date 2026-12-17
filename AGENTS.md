@@ -41,8 +41,9 @@ app/
   components/                     ← shared components (mdx, topbar, feed-filter, cast, tweet, 3D icons, etc.)
   blog/posts/*.md                 ← blog post source of truth (frontmatter + MD + MDX components)
   blog/utils.ts                   ← blog loader (`import.meta.glob` bundles markdown at build time)
-  video/videos.ts                 ← video list
-  apps/apps.ts                    ← apps list
+  content/                       ← block parser, registry, and the shared entry model
+  video/videos.json               ← video list (re-exported from `video/videos.ts`)
+  apps/apps.json                  ← apps list (re-exported from `apps/apps.ts`)
   lib/                            ← constants, site metadata, feed utils, feed types
   hooks/                          ← useIsMobile, useFeed, etc.
   global.css                      ← Tailwind import + all custom CSS
@@ -65,6 +66,7 @@ Dockerfile                        ← optional self-host image (Bun deps → Nod
 - **CSS**: Tailwind 4 via `@tailwindcss/vite`. No `postcss.config.js`. All custom CSS lives in `app/global.css`, imported from `__root.tsx` via `?url`.
 - **Fonts**: Geist loaded from Google Fonts (Geist + Geist Mono); do not use the `geist` npm package (Next-only).
 - **Blog markdown content-negotiation**: Middleware in `app/start.ts` intercepts `GET /blog/:id` with `Accept: text/markdown` (or `text/x-markdown`, `application/markdown`) and returns processed markdown directly without going through the HTML page.
+- **Content studio**: `/studio` edits the same files the site renders. `bun run dev` serves `POST /api/studio`, and a Vite plugin writes markdown or JSON. Production has no writer. Feed, RSS, sitemap, and OG images read post frontmatter (`title`, `publishedAt`, `summary`, `cover`). `status: draft` stays off those lists. Interactive pieces inside a post are blocks. Add a new kind in `app/content/registry.ts` and a component in `app/components/mdx.tsx`.
 
 ### Things to avoid
 

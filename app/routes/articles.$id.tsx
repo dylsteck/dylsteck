@@ -1,38 +1,53 @@
 import { createFileRoute } from '@tanstack/react-router'
+import { createServerFn } from '@tanstack/react-start'
 import ArticleRedirect from '../components/article-redirect'
-import { posts } from '../blog/posts/posts'
+import { getBlogPosts } from '../blog/utils'
+import { postYear } from '../content/document'
 import { appUrl, bannerImg, createMiniAppEmbed } from '../sitemap'
 
+const getArticleMeta = createServerFn({ method: 'GET' })
+  .validator((id: string) => id)
+  .handler(async ({ data: id }) => {
+    const post = getBlogPosts().find((item) => item.slug === id)
+    if (!post) return null
+    return {
+      title: post.metadata.title,
+      summary: post.metadata.summary,
+      publishedAt: post.metadata.publishedAt,
+      cover: post.metadata.cover,
+    }
+  })
+
 export const Route = createFileRoute('/articles/$id')({
-  head: ({ params }) => {
-    const { id } = params
-    const postItem = posts.find((post) => post.id === id)
-    if (!postItem) {
+  loader: ({ params }) => getArticleMeta({ data: params.id }),
+  head: ({ loaderData, params }) => {
+    if (!loaderData) {
       return { meta: [{ title: 'Not found | Dylan Steck' }] }
     }
-    const postYear = new Date(postItem.date).getFullYear()
-    const useLegacyImage = postYear <= 2023
+    const { id } = params
+    const year = postYear(loaderData.publishedAt)
+    const useLegacyImage = year <= 2023
     const ogImage = useLegacyImage
-      ? postItem.banner || bannerImg
+      ? loaderData.cover || bannerImg
       : `${appUrl}/api/og/blog/${id}`
     const miniappImage = useLegacyImage
-      ? postItem.banner || bannerImg
+      ? loaderData.cover || bannerImg
       : `${appUrl}/api/og/blog/${id}?miniapp=true`
     const miniAppEmbed = JSON.stringify(
       createMiniAppEmbed('Read Post', miniappImage, `${appUrl}/blog/${id}`)
     )
     return {
       meta: [
-        { title: `${postItem.title} | Dylan Steck` },
-        { name: 'description', content: postItem.description },
-        { property: 'og:title', content: postItem.title },
-        { property: 'og:description', content: postItem.description },
+        { title: `${loaderData.title} | Dylan Steck` },
+        { name: 'description', content: loaderData.summary },
+        { property: 'og:title', content: loaderData.title },
+        { property: 'og:description', content: loaderData.summary },
         { property: 'og:type', content: 'article' },
         { property: 'og:url', content: `${appUrl}/articles/${id}` },
         { property: 'og:image', content: ogImage },
         { name: 'twitter:card', content: 'summary_large_image' },
-        { name: 'twitter:title', content: postItem.title },
-        { name: 'twitter:description', content: postItem.description },
+        { name: 'twitter:title', content: loaderData.title },
+        { name: 'twitter:description', content: loaderData.summary },
         { name: 'twitter:image', content: ogImage },
         { name: 'fc:frame', content: miniAppEmbed },
         { name: 'fc:miniapp', content: miniAppEmbed },

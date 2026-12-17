@@ -2,6 +2,7 @@
 title: 'LEGO Blocks for the Web'
 publishedAt: '2022-12-15'
 summary: 'LEGO Blocks for the Web'
+cover: 'https://res.cloudinary.com/dz3c2rl2o/image/upload/v1704142862/media/LEGOBlocksBanner.png'
 ---
 
 

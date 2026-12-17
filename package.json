@@ -16,6 +16,7 @@
     "build:node": "DEPLOY_TARGET=node vite build",
     "start": "node .output/server/index.mjs",
     "preview": "vite preview",
+    "check:content": "bun scripts/check-content-roundtrip.ts",
     "deploy": "bun run build && wrangler deploy",
     "cf-typegen": "wrangler types"
   },

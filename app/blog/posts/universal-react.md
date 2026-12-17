@@ -2,6 +2,7 @@
 title: 'Universal React'
 publishedAt: '2024-10-22'
 summary: 'A brief overview of some of the most exciting developments in the world of Universal React, what the main benefits/downfalls of those are, and what I think this all means for React developers'
+cover: 'https://res.cloudinary.com/dz3c2rl2o/image/upload/v1729569683/media/universal-react-oct-22-24.png'
 ---
 
 I was first going to call this piece "Universal Apps" but I realized that what I really wanted to write about is Universal *React*. React is everywhere now: powering all sorts of websites, extending its use cases to universal apps(mobile, desktop, and even VR) with React Native, and now running on the server with React 19 and server components. And while it's an exciting time to be in that devs can build highly reactive apps across platforms with a lot more ease, there's also a lot of complication that comes with the ecosystem moving around so quickly.

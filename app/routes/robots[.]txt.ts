@@ -7,6 +7,7 @@ export const Route = createFileRoute('/robots.txt')({
       GET: async () => {
         const body = `User-agent: *
 Allow: /api/og/*
+Disallow: /studio
 Sitemap: ${appUrl}/sitemap.xml
 `
         return new Response(body, {

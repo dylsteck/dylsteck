@@ -2,6 +2,7 @@
 title: 'It’s Time to Rebuild the Internet'
 publishedAt: '2019-07-11'
 summary: 'It’s Time to Rebuild the Internet'
+cover: 'https://res.cloudinary.com/dz3c2rl2o/image/upload/v1704142851/media/AppleMacintosh128K.jpg'
 ---
 
 _I’m trying to change the way we interact with our screens. But first, a little history:_

@@ -2,6 +2,7 @@
 title: 'How I ended up spending all summer building a Chrome extension'
 publishedAt: '2019-09-13'
 summary: 'How I ended up spending all summer building a Chrome extension'
+cover: 'https://res.cloudinary.com/dz3c2rl2o/image/upload/v1704142851/media/ActionsChromeExtBanner.jpg'
 ---
 
 This summer, I set off to build a productivity-based browser and ended up building a Chrome extension. Here’s how the process yielded a product that, while smaller than I initially wanted it to be, set me on the best path possible for future success:

@@ -8,6 +8,8 @@ import Image from './image'
 import Gallery from './gallery'
 import TweetComponent from './tweet'
 import Cast from './cast'
+import YouTube from './youtube'
+import Comparison from './comparison'
 
 function Table({ data }) {
   let headers = data.headers.map((header, index) => (
@@ -113,6 +115,8 @@ const components = {
   Gallery,
   Tweet: TweetComponent,
   Cast,
+  YouTube,
+  Comparison,
 }
 
 export function CustomMDX({ source }: { source: MDXRemoteSerializeResult }) {

@@ -2,6 +2,7 @@
 title: 'Shifting Directions'
 publishedAt: '2023-04-19'
 summary: 'Shifting Directions'
+cover: 'https://res.cloudinary.com/dz3c2rl2o/image/upload/v1704142860/media/ShiftingDirections.png'
 ---
 
 Hey everyone! I know this is a break from the regularly scheduled weekly posts, but I want to explain why, what I've been up to, and what's next for Next in Tech.

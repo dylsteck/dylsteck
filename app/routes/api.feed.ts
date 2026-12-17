@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { posts } from '../blog/posts/posts'
+import { getPublishedBlogPosts } from '../blog/utils'
+import { publishedAtToFeedDate } from '../content/document'
 import { videos } from '../video/videos'
 import { appFeedItems } from '../lib/app-feed'
 import type { FeedItem } from '../lib/feed-types'
@@ -11,21 +12,19 @@ export const Route = createFileRoute('/api/feed')({
     handlers: {
       GET: async () => {
         try {
-          const blogItems: FeedItem[] = posts.map((post) => {
-            const imageUrl =
-              post.banner && post.banner.trim()
-                ? post.banner
-                : `/api/og/blog/${post.id}`
+          const blogItems: FeedItem[] = getPublishedBlogPosts().map((post) => {
+            const date = publishedAtToFeedDate(post.metadata.publishedAt)
+            const cover = post.metadata.cover?.trim()
 
             return {
-              id: `blog-${post.id}`,
+              id: `blog-${post.slug}`,
               type: 'blog' as const,
-              title: post.title,
-              date: post.date,
-              dateTimestamp: parseDate(post.date),
-              imageUrl,
-              url: `/blog/${post.id}`,
-              description: post.description,
+              title: post.metadata.title,
+              date,
+              dateTimestamp: parseDate(date),
+              imageUrl: cover || `/api/og/blog/${post.slug}`,
+              url: `/blog/${post.slug}`,
+              description: post.metadata.summary,
             }
           })
 

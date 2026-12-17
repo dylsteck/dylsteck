@@ -2,6 +2,7 @@
 title: 'Next in Tech - Apr. 1, 2023'
 publishedAt: '2023-04-01'
 summary: 'Next in Tech - Apr. 1, 2023'
+cover: 'https://res.cloudinary.com/dz3c2rl2o/image/upload/v1704142854/media/NextInTechApr12023.png'
 ---
 
 In this week's Next in Tech, Arc has released a mobile companion, Farcaster has 10 hubs running on its testnet, Twitter open-sourced its algorithm, and Elon Musk and other prominent figures have signed an open letter calling for a pause in the training of AI systems more powerful than GPT-4.

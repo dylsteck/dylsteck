@@ -2,6 +2,7 @@
 title: 'Next in Tech - Feb. 18, 2023'
 publishedAt: '2023-02-18'
 summary: 'Next in Tech - Feb. 18, 2023'
+cover: 'https://res.cloudinary.com/dz3c2rl2o/image/upload/v1704142855/media/NextInTechFeb182023.png'
 ---
 
 Want to read my latest research article on the boom of Farcaster's developer ecosystem & how it mirrors early Twitter apps? **[Check it out here!](https://dylsteck.substack.com/p/the-boom-of-farcasters-developer-community)**

@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { posts } from '../blog/posts/posts'
+import { getBlogPosts } from '../blog/utils'
 import { DS_ICON_GREY_SVG } from '../components/icons/ds-icon-grey'
 
 async function loadGoogleFont(font: string, text: string, weight: number = 400) {
@@ -22,7 +22,7 @@ export const Route = createFileRoute('/api/og/blog/$id')({
     handlers: {
       GET: async ({ request, params }) => {
         const { id } = params
-        const post = posts.find((p) => p.id === id)
+        const post = getBlogPosts().find((p) => p.slug === id)
 
         if (!post) {
           return new Response('Post not found', { status: 404 })
@@ -34,14 +34,14 @@ export const Route = createFileRoute('/api/og/blog/$id')({
         const width = 1200
         const height = isMiniApp ? 800 : 630
 
-        const date = new Date(post.date)
+        const date = new Date(`${post.metadata.publishedAt}T00:00:00`)
         const formattedDate = date.toLocaleDateString('en-US', {
           month: 'long',
           day: 'numeric',
           year: 'numeric',
         })
 
-        const textToRender = `${post.title} Dylan Steck ${formattedDate}`
+        const textToRender = `${post.metadata.title} Dylan Steck ${formattedDate}`
         let font400: ArrayBuffer | null = null
         let font700: ArrayBuffer | null = null
 
@@ -133,7 +133,7 @@ export const Route = createFileRoute('/api/og/blog/$id')({
                     fontFamily: font400 ? 'Inter' : 'sans-serif',
                   }}
                 >
-                  {post.title}
+                  {post.metadata.title}
                 </h1>
               </div>
 

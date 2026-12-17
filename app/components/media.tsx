@@ -2,10 +2,19 @@ import React from "react";
 import { TabType, MediaItem } from "app/types";
 import { Link } from "@tanstack/react-router";
 import { videos } from "app/video/videos";
-import { posts } from "app/blog/posts/posts";
+import { getPublishedBlogPosts } from "app/blog/utils";
+import { publishedAtToFeedDate } from "app/content/document";
 
 export default function Media(){
-    const allItems = posts.concat(videos);
+    const postItems: MediaItem[] = getPublishedBlogPosts().map((post) => ({
+        id: post.slug,
+        date: publishedAtToFeedDate(post.metadata.publishedAt),
+        title: post.metadata.title,
+        description: post.metadata.summary,
+        banner: post.metadata.cover ?? '',
+        type: 'blog',
+    }))
+    const allItems = postItems.concat(videos);
     const [activeTab, setActiveTab] = React.useState<TabType>('all');
     const [activeItems, setActiveItems] = React.useState<MediaItem[]>(allItems);
 
@@ -18,7 +27,7 @@ export default function Media(){
               break;
             }
             case 'blog': {
-              setActiveItems(posts);
+              setActiveItems(postItems);
               break;
             }
             case 'video': {

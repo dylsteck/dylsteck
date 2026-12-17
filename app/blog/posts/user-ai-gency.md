@@ -2,6 +2,7 @@
 title: 'User AI-gency'
 publishedAt: '2023-02-01'
 summary: 'User AI-gency'
+cover: 'https://res.cloudinary.com/dz3c2rl2o/image/upload/v1704142860/media/UserAIgency.png'
 ---
 
 How chatbots change the user agent in computing*

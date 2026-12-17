@@ -2,6 +2,7 @@
 title: 'Free FIP-2'
 publishedAt: '2024-06-27'
 summary: `A brief overview of FIP-2 and why I think it's a key unlock for Farcaster's growth`
+cover: 'https://res.cloudinary.com/dz3c2rl2o/image/upload/v1719520174/media/free-fip-2-og-image.png'
 ---
 
 [Farcaster](https://farcaster.xyz) has high ambitions of being a protocol that can play a major role on the Internet long-term, and I think there is a key, unexplored part of its architecture that could be a big part of its growth: [FIP-2](https://github.com/farcasterxyz/protocol/discussions/71).

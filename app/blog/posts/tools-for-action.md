@@ -2,6 +2,7 @@
 title: 'Tools for action'
 publishedAt: '2021-01-11'
 summary: 'Tools for action'
+cover: 'https://res.cloudinary.com/dz3c2rl2o/image/upload/v1704142851/media/BerrypickingSearch.png'
 ---
 
 ###### What if users were given a tool to organize their thoughts and actions with the same amount of detail as a tool for thought that lets them organize their notes?

@@ -2,6 +2,7 @@
 title: 'The Boom of Farcaster's Developer Community'
 publishedAt: '2023-02-18'
 summary: 'The Boom of Farcaster's Developer Community, and how it mirrors early Twitter API excitement'
+cover: 'https://res.cloudinary.com/dz3c2rl2o/image/upload/v1704142858/media/TheBoomOfFarcastersDeveloperCommunity.png'
 ---
 
 ***And how it mirrors early Twitter API excitement***

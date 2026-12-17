@@ -2,6 +2,7 @@
 title: 'Building a Digital Garden'
 publishedAt: '2023-02-10'
 summary: 'Building a Digital Garden'
+cover: 'https://res.cloudinary.com/dz3c2rl2o/image/upload/v1704144251/media/dsmetacard.png'
 ---
 
 ![dylansteck.com digital garden from 2/10/23](https://res.cloudinary.com/dz3c2rl2o/image/upload/v1704142853/media/dsfinalsite.png)

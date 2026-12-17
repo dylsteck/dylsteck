@@ -2,6 +2,7 @@
 title: 'The FarStack'
 publishedAt: '2025-03-10'
 summary: 'How the Farcaster ecosystem now has its own stack for consumer growth'
+cover: 'https://res.cloudinary.com/dz3c2rl2o/image/upload/v1741544009/media/the-farstack-mar-10-25.png'
 ---
 
 In the same way that the EVM community has the OP Stack, the Farcaster community now has the FarStack -- a complete set of tools and teams suited for building onchain social apps. The goal of this post is to break down what the different parts of this stack are, how/why they have formed how they have, and what an uptick in top teams building on Farcaster means for the protocol and for consumer crypto.

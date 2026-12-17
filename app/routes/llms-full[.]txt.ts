@@ -2,7 +2,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { socialLinks } from '../lib/constants'
 import { videos } from '../video/videos'
 import {
-  getBlogPosts,
+  getPublishedBlogPosts,
   getRootMarkdownFiles,
   processMarkdownComponents,
 } from '../blog/utils'
@@ -23,7 +23,7 @@ export const Route = createFileRoute('/llms-full.txt')({
           content += `- [Homepage](/) - Dylan Steck, Engineer at Coinbase\n`
           content += `- [RSS Feed](/rss) - RSS feed\n\n`
 
-          const blogPosts = getBlogPosts().sort((a, b) =>
+          const blogPosts = getPublishedBlogPosts().sort((a, b) =>
             a.slug.localeCompare(b.slug)
           )
           if (blogPosts.length > 0) {

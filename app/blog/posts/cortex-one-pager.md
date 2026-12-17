@@ -2,6 +2,7 @@
 title: 'Cortex One Pager'
 publishedAt: '2024-09-04'
 summary: 'I'm building a new product called Cortex, Notion-style blocks for Farcaster data. Below is a one-pager on the concept and its progress.'
+cover: 'https://res.cloudinary.com/dz3c2rl2o/image/upload/v1725492120/media/cortex-one-pager-sept-4-24.png'
 ---
 
 I'm building a new product called [Cortex](https://withcortex.com), Notion-style blocks for Farcaster data. Below is a one-pager on the concept and its progress:

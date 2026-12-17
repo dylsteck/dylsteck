@@ -2,6 +2,7 @@
 title: 'The Wallet of Tomorrow'
 publishedAt: '2023-03-14'
 summary: 'The Wallet of Tomorrow'
+cover: 'https://res.cloudinary.com/dz3c2rl2o/image/upload/v1704142858/media/TheWalletOfTomorrow.png'
 ---
 
 Wallets and accounts are key primitives in web3. 

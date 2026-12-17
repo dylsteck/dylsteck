@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { socialLinks } from '../lib/constants'
 import { videos } from '../video/videos'
-import { getBlogPosts } from '../blog/utils'
+import { getPublishedBlogPosts } from '../blog/utils'
 
 function formatTitle(slug: string): string {
   return slug.replace(/-/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase())
@@ -19,7 +19,7 @@ export const Route = createFileRoute('/llms.txt')({
           content += `- [Homepage](/) - Dylan Steck, Engineer at Coinbase\n`
           content += `- [RSS Feed](/rss) - RSS feed\n\n`
 
-          const blogPosts = getBlogPosts().sort((a, b) =>
+          const blogPosts = getPublishedBlogPosts().sort((a, b) =>
             a.slug.localeCompare(b.slug)
           )
           if (blogPosts.length > 0) {

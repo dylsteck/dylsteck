@@ -1,8 +1,8 @@
 import { Link } from '@tanstack/react-router'
-import { formatDate, getBlogPosts } from 'app/blog/utils'
+import { formatDate, getPublishedBlogPosts } from 'app/blog/utils'
 
 export function BlogPosts() {
-  let allBlogs = getBlogPosts()
+  let allBlogs = getPublishedBlogPosts()
 
   return (
     <div>

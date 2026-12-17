@@ -2,6 +2,7 @@
 title: 'FarCon and FarHack 2024'
 publishedAt: '2024-05-13'
 summary: 'My notes and thoughts from the other week'
+cover: 'https://res.cloudinary.com/dz3c2rl2o/image/upload/v1715483513/media/farcon-and-farhack-2024-og-image.png'
 ---
 
 The other week at FarCon and FarHack was one of the most electric and gratifying weeks of my life. From seeing events that took six months to plan come to fruition to witnessing a Cambrian explosion in the developer ecosystem to continuing lifelong-connections with community members -- there's a lot to take away and catch up on from last week. Below is my attempt of doing so!

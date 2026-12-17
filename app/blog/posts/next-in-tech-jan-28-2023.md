@@ -2,6 +2,7 @@
 title: 'Next in Tech - Jan. 28, 2023'
 publishedAt: '2023-01-28'
 summary: 'Next in Tech - Jan. 28, 2023'
+cover: 'https://res.cloudinary.com/dz3c2rl2o/image/upload/v1704142855/media/NextInTechJan282023.png'
 ---
 
 Welcome back to Next in Tech! It’s been a busy first few weeks of 2023 — I wanted to share what I’ve been up to and what’s been on my mind.

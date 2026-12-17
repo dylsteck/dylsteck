@@ -2,6 +2,7 @@
 title: 'Product Launch NFTs'
 publishedAt: '2023-04-04'
 summary: 'From Passive Collectors to Passionate Users'
+cover: 'https://res.cloudinary.com/dz3c2rl2o/image/upload/v1704142862/media/ProductLaunchNFTs.png'
 ---
 
 _From Passive Collectors to Passionate Users_
