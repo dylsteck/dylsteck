@@ -1,0 +1,26 @@
+{
+  "name": "@dylsteck/content",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./baseline": "./baseline.ts",
+    "./blocks": "./blocks.ts",
+    "./document": "./document.ts",
+    "./headings": "./headings.ts",
+    "./markdown": "./markdown.ts",
+    "./media": "./media.ts",
+    "./model": "./model.ts",
+    "./registry": "./registry.ts",
+    "./types": "./types.ts"
+  },
+  "scripts": {
+    "check": "tsx check-content-roundtrip.ts"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "24.10.1",
+    "tsx": "^4.21.0"
+  }
+}

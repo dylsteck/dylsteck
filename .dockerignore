@@ -7,3 +7,10 @@ dist
 dist-studio
 node_modules
 .output
+
+**/dist
+**/.output
+**/node_modules
+**/.tanstack
+**/.env*
+**/.obsidian

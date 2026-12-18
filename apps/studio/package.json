@@ -1,0 +1,37 @@
+{
+  "name": "@dylsteck/studio",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "seed": "tsx seed.ts",
+    "dev": "pnpm build && pnpm seed && wrangler dev local.ts --config wrangler.jsonc --local --no-infer-origin-from-routes --ip 127.0.0.1 --port 8787 --persist-to ../../.wrangler/state",
+    "deploy": "pnpm build && wrangler deploy -c wrangler.jsonc"
+  },
+  "dependencies": {
+    "@dylsteck/content": "workspace:*",
+    "@dylsteck/ui": "workspace:*",
+    "@tiptap/extension-image": "^3.35.2",
+    "@tiptap/markdown": "^3.35.2",
+    "@tiptap/react": "^3.35.2",
+    "@tiptap/starter-kit": "^3.35.2",
+    "diff": "^9.0.0",
+    "jose": "^6.3.1",
+    "lucide-react": "^1.94.0",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "react-farcaster-embed": "^1.11.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261216.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "24.10.1",
+    "@types/react": "19.2.7",
+    "@types/react-dom": "19.2.3",
+    "@vitejs/plugin-react": "^6.2.1",
+    "tailwindcss": "4.3.5",
+    "tsx": "^4.21.0",
+    "vite": "^8.3.6",
+    "wrangler": "^4.158.0"
+  }
+}
