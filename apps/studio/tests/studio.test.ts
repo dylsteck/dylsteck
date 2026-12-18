@@ -67,16 +67,3 @@ describe('Studio releases', () => {
     expect(res.status).toBe(403)
   })
 })
-
-import { slots, instantiate } from '../patterns'
-test('patterns expose named inputs and insert independent copies', () => {
-  const template = [
-    { type: 'markdown' as const, source: '## {{Title}}\n\n{{ Details }} · {{Title}}' },
-  ]
-  expect(slots(template)).toEqual(['Title', 'Details'])
-  expect(instantiate(template, { Title: 'Recap', Details: '2025' })[0]).toEqual({
-    type: 'markdown',
-    source: '## Recap\n\n2025 · Recap',
-  })
-  expect(template[0].source).toContain('{{Title}}')
-})

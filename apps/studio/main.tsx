@@ -4,7 +4,6 @@ import React, { useState, useEffect, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
 import { diffLines } from 'diff'
 import {
-  Blocks,
   PanelLeft,
   Ellipsis,
   Eye,
@@ -22,7 +21,7 @@ import {
 import type { Library, Draft, Entry, Release } from '@dylsteck/content/model'
 import { ContentBlock } from '@dylsteck/ui/content'
 import Gallery from '@dylsteck/ui/gallery'
-import { Body, Field, GalleryEditor, Picture, source, embed } from './editor'
+import { Body, type BodyHandle, Field, GalleryEditor, Picture, source, embed } from './editor'
 import { slugifyTitle } from '@dylsteck/content/document'
 import { formatDate } from '@dylsteck/ui/date'
 import '@dylsteck/ui/global.css'
@@ -46,7 +45,7 @@ async function request<T>(path: string, body?: unknown): Promise<T> {
   if (!r.ok) throw Error(data.error || 'Request failed')
   return data
 }
-type Kind = Entry['kind']
+type Kind = Exclude<Entry['kind'], 'pattern'>
 const equal = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 function create(kind: Kind, title: string): Entry {
   const base = { title, key: crypto.randomUUID() }
@@ -68,8 +67,6 @@ function create(kind: Kind, title: string): Entry {
       return { ...base, kind, description: '', items: [] }
     case 'video':
       return { ...base, kind, id: '', date, banner: '', description: '' }
-    case 'pattern':
-      return { ...base, kind, blocks: [] }
   }
 }
 function download(name: string, data: unknown) {
@@ -96,12 +93,14 @@ function describe(e?: Entry) {
 }
 function Studio({ initial }: { initial: Library }) {
   const [lib, setLib] = useState(initial)
+  // Legacy templates remain in the private export, never in the editor.
+  const drafts = initial.drafts.filter((d) => d.entry.kind !== 'pattern')
   const first =
-    initial.drafts.find((d) => d.entry.key === location.hash.slice(1)) ??
-    initial.drafts.find((d) => d.entry.key === 'post-2025-recap') ??
-    initial.drafts[0]
+    drafts.find((d) => d.entry.key === location.hash.slice(1)) ??
+    drafts.find((d) => d.entry.key === 'post-2025-recap') ??
+    drafts[0]
   const [entry, setEntry] = useState(first.entry)
-  const [kind, setKind] = useState<Kind>(entry.kind)
+  const [kind, setKind] = useState<Kind>(entry.kind === 'pattern' ? 'post' : entry.kind)
   const [narrow, setNarrow] = useState(innerWidth <= 800)
   const [rail, setRail] = useState(!narrow)
   const workspace = useRef<HTMLElement>(null)
@@ -135,7 +134,7 @@ function Studio({ initial }: { initial: Library }) {
   const undo = useRef<Entry[]>([]),
     redo = useRef<Entry[]>([])
   const input = useRef<HTMLInputElement>(null)
-  const addButton = useRef<HTMLButtonElement>(null)
+  const body = useRef<BodyHandle>(null)
   const canvas = useRef<HTMLElement>(null)
   const previous = useRef<string>('')
   const dialog = useRef<HTMLDialogElement>(null)
@@ -155,7 +154,6 @@ function Studio({ initial }: { initial: Library }) {
   const live = lib.live.entries.find((e) => e.key === entry.key)
   const entries = lib.drafts.map((d) => d.entry)
   const galleries = entries.filter((e) => e.kind === 'gallery')
-  const patterns = entries.filter((e) => e.kind === 'pattern')
   const affected = lib.live.entries.filter(
     (e) => e.kind === 'post' && e.blocks.some((b) => b.type === 'gallery' && b.id === entry.key),
   )
@@ -187,7 +185,7 @@ function Studio({ initial }: { initial: Library }) {
     setLib((l) => ({ ...l, drafts: [d, ...l.drafts.filter((x) => x.entry.key !== d.entry.key)] }))
   }
   function open(d: Draft) {
-    if (locked) return
+    if (locked || d.entry.kind === 'pattern') return
     previous.current = entry.key
     location.replace('#' + d.entry.key)
     setEntry(d.entry)
@@ -202,18 +200,14 @@ function Studio({ initial }: { initial: Library }) {
     editorScroll.current = 0
     canvas.current?.scrollTo(0, 0)
   }
-  async function add(e: Entry, focus = true) {
+  async function add(e: Entry) {
     if (locked) return
     setBusy(true)
     try {
       const { version } = await request<{ version: number }>('save', { entry: e, version: 0 })
       const d = { entry: e, version, updated: Date.now() }
       record(d)
-      if (focus) open(d)
-      else {
-        setKind('pattern')
-        setRail(true)
-      }
+      open(d)
     } catch (err) {
       setError(String(err))
     } finally {
@@ -329,6 +323,14 @@ function Studio({ initial }: { initial: Library }) {
         open={open}
         hide={() => setRail(false)}
         add={(name) => add(create(kind, name))}
+        append={
+          entry.kind === 'post'
+            ? (block) => {
+                if (narrow) setRail(false)
+                body.current?.append(block)
+              }
+            : undefined
+        }
         download={() => download('studio-export', lib)}
       />
       <main ref={workspace} inert={narrow && railVisible}>
@@ -389,11 +391,6 @@ function Studio({ initial }: { initial: Library }) {
                     e.currentTarget.hidePopover()
                 }}
               >
-                {'blocks' in entry && (
-                  <button title="Add component at the end" onClick={() => addButton.current?.click()}>
-                    <Blocks /> Components
-                  </button>
-                )}
                 {undo.current.length > 0 && (
                   <button
                     className="undo"
@@ -489,12 +486,6 @@ function Studio({ initial }: { initial: Library }) {
                     {entry.publishedAt ? formatDate(entry.publishedAt) : 'No date'}
                   </div>
                 )}
-                {entry.kind === 'pattern' && !preview && (
-                  <p className="date">
-                    Use <code>{'{{Title}}'}</code> or another field name in your blocks. Fill in the
-                    fields when you insert a copy of this template.
-                  </p>
-                )}
                 {'blocks' in entry && (
                   <article className="prose">
                     {preview ? (
@@ -503,19 +494,15 @@ function Studio({ initial }: { initial: Library }) {
                       ))
                     ) : (
                       <Body
-                        addButton={addButton}
+                        ref={body}
                         blocks={entry.blocks}
                         change={(blocks) => edit({ ...entry, blocks })}
                         galleries={galleries}
-                        patterns={patterns}
                         assets={assets}
                         open={(key) => {
                           const d = lib.drafts.find((x) => x.entry.key === key)
                           if (d) open(d)
                         }}
-                        savePattern={(title, blocks) =>
-                          add({ key: crypto.randomUUID(), kind: 'pattern', title, blocks }, false)
-                        }
                       />
                     )}
                   </article>

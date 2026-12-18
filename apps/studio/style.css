@@ -203,10 +203,6 @@
 .inspector {
   animation: appear 0.16s ease-out;
 }
-.inspector summary {
-  padding: 8px 0;
-  color: var(--muted);
-}
 .graphic:focus-visible {
   outline: 1px solid var(--muted);
 }
@@ -279,9 +275,6 @@
   border-bottom: 1px solid var(--line);
   border-radius: 0;
   outline: none;
-}
-.picker form {
-  padding: 16px;
 }
 .choices {
   max-height: min(65dvh, 560px);
@@ -393,8 +386,7 @@
 }
 @media (pointer: coarse), (max-width: 540px) {
   .studio button,
-  .upload,
-  .inspector summary {
+  .upload {
     min-width: 44px;
     min-height: 44px;
   }

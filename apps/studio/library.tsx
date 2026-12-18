@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { Download, PanelLeft, Plus, Search, X } from 'lucide-react'
 import { DS_ICON_GREY_SVG } from '@dylsteck/ui/ds-icon-grey'
-import type { Draft, Entry, Library } from '@dylsteck/content/model'
+import type { Draft, Entry, Library, Part } from '@dylsteck/content/model'
+import { findComponents } from './components'
 import { source } from './editor'
 
 const kinds = {
@@ -9,9 +10,8 @@ const kinds = {
   app: 'Apps',
   gallery: 'Galleries',
   video: 'Videos',
-  pattern: 'Templates',
 }
-type Kind = Entry['kind']
+type Kind = keyof typeof kinds
 const shortDate = new Intl.DateTimeFormat('en-US', {
   month: 'short',
   day: 'numeric',
@@ -26,8 +26,6 @@ function detail(e: Entry) {
         : ''
     case 'gallery':
       return e.items.length + ' items'
-    case 'pattern':
-      return e.blocks.length + (e.blocks.length === 1 ? ' block' : ' blocks')
     case 'video':
       return e.date.match(/\d{4}/)?.[0]
     case 'app':
@@ -44,6 +42,7 @@ export function LibraryRail({
   hide,
   open,
   add,
+  append,
   download,
   input,
   kind,
@@ -56,6 +55,7 @@ export function LibraryRail({
   hide: () => void
   open: (d: Draft) => void
   add: (name: string) => void
+  append?: (block: Part) => void
   download: () => void
   input: React.RefObject<HTMLInputElement | null>
   kind: Kind
@@ -66,9 +66,11 @@ export function LibraryRail({
   const [name, rename] = useState('')
   const title = useRef<HTMLInputElement>(null)
   const listRef = useRef<HTMLDivElement>(null)
-  const singular = kind === 'pattern' ? 'template' : kind
+  const [catalog, showCatalog] = useState(false)
+  const matches = findComponents(query)
   const filter = query.trim().toLowerCase()
   const list = library.drafts
+    .filter((d) => !catalog && d.entry.kind !== 'pattern')
     .filter((d) => (filter ? d.entry.title.toLowerCase().includes(filter) : d.entry.kind === kind))
     .sort(
       (a, b) =>
@@ -81,6 +83,7 @@ export function LibraryRail({
     if (creating) title.current?.focus()
   }, [creating])
   useEffect(() => {
+    showCatalog(false)
     setCreating(false)
     search('')
     rename('')
@@ -90,7 +93,7 @@ export function LibraryRail({
   }, [visible])
   useEffect(() => {
     listRef.current?.scrollTo(0, 0)
-  }, [kind, filter])
+  }, [kind, filter, catalog])
   return (
     <div className="rail" inert={!visible}>
       <aside aria-label="Library">
@@ -104,8 +107,9 @@ export function LibraryRail({
           {(Object.keys(kinds) as Kind[]).map((k) => (
             <button
               key={k}
-              aria-pressed={kind === k && !filter}
+              aria-pressed={!catalog && kind === k && !filter}
               onClick={() => {
+                showCatalog(false)
                 setKind(k)
                 search('')
                 setCreating(false)
@@ -114,14 +118,24 @@ export function LibraryRail({
               {kinds[k]}
             </button>
           ))}
+          <button
+            aria-pressed={catalog}
+            onClick={() => {
+              showCatalog(true)
+              search('')
+              setCreating(false)
+            }}
+          >
+            Components
+          </button>
         </nav>
         <div className="rail-actions">
           <div className="search">
             <Search />
             <input
-              aria-label="Search everything"
+              aria-label={catalog ? 'Search components' : 'Search everything'}
               ref={input}
-              placeholder="Search"
+              placeholder={catalog ? 'Search components' : 'Search'}
               value={query}
               onChange={(e) => search(e.target.value)}
               onKeyDown={(e) => {
@@ -136,18 +150,20 @@ export function LibraryRail({
               <kbd>⌘K</kbd>
             )}
           </div>
-          <button
-            className="new-entry"
-            aria-expanded={creating}
-            disabled={locked}
-            title={'New ' + singular}
-            onClick={() => {
-              setCreating(!creating)
-              search('')
-            }}
-          >
-            {creating ? <X /> : <Plus />}
-          </button>
+          {!catalog && (
+            <button
+              className="new-entry"
+              aria-expanded={creating}
+              disabled={locked}
+              title={'New ' + kind}
+              onClick={() => {
+                setCreating(!creating)
+                search('')
+              }}
+            >
+              {creating ? <X /> : <Plus />}
+            </button>
+          )}
         </div>
         {creating && (
           <form
@@ -160,8 +176,8 @@ export function LibraryRail({
             <input
               ref={title}
               value={name}
-              placeholder={'New ' + singular + ' name'}
-              aria-label={'New ' + singular + ' name'}
+              placeholder={'New ' + kind + ' name'}
+              aria-label={'New ' + kind + ' name'}
               onChange={(e) => rename(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === 'Escape') setCreating(false)
@@ -172,23 +188,42 @@ export function LibraryRail({
             </button>
           </form>
         )}
-        <div className="library" key={kind} ref={listRef}>
-          {!list.length && (
+        <div className="library" key={catalog ? 'components' : kind} ref={listRef}>
+          {catalog && (
+            <>
+              <div className="component-hint">
+                {append
+                  ? 'Select to add to the end of this post.'
+                  : 'Open a post to insert components.'}
+              </div>
+              {matches.map(({ name, description, icon: Icon, block }) => (
+                <button
+                  className="component-row"
+                  key={name}
+                  disabled={!append}
+                  onClick={() => append?.(block)}
+                >
+                  <Icon />
+                  <span>
+                    {name}
+                    <small>{description}</small>
+                  </span>
+                </button>
+              ))}
+            </>
+          )}
+          {!(catalog ? matches : list).length && (
             <div className="empty">
-              {filter
-                ? 'No matches'
-                : kind === 'pattern'
-                  ? 'Save a group of blocks to reuse in other posts. Use + to create a template.'
-                  : 'No ' + kinds[kind].toLowerCase() + ' yet.'}
+              {filter ? 'No matches' : 'No ' + kinds[kind].toLowerCase() + ' yet.'}
             </div>
           )}
           {list.map((d) => {
             const e = d.entry
+            if (e.kind === 'pattern') return null
             const current = e.key === entry.key
             const draft =
-              e.kind !== 'pattern' &&
               JSON.stringify(e) !==
-                JSON.stringify(library.live.entries.find((x) => x.key === e.key))
+              JSON.stringify(library.live.entries.find((x) => x.key === e.key))
             const image =
               e.kind === 'app'
                 ? e.imageUrl
@@ -226,7 +261,8 @@ export function LibraryRail({
         </div>
         <footer>
           <span>
-            {list.length} {filter ? 'results' : kinds[kind].toLowerCase()}
+            {catalog ? matches.length : list.length}{' '}
+            {filter ? 'results' : catalog ? 'components' : kinds[kind].toLowerCase()}
           </span>
           <button title="Export library" onClick={download}>
             <Download />

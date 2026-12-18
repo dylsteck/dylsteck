@@ -456,7 +456,31 @@ header button.manage {
   }
 }
 @media (max-width: 375px) {
+  .studio nav {
+    margin-inline: 0;
+    gap: 3px;
+  }
   .studio aside {
     padding: 0 9px;
   }
+}
+.component-hint {
+  margin: 4px 8px 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.studio .library .component-row {
+  align-items: flex-start;
+  white-space: normal;
+  color: var(--text);
+}
+.component-row svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--muted);
+}
+.component-row small {
+  display: block;
+  font-size: 12px;
+  margin-top: 2px;
 }

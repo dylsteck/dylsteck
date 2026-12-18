@@ -92,3 +92,10 @@ export function componentName(block: Part) {
     )?.name ?? block.type
   )
 }
+
+export function findComponents(query: string) {
+  const filter = query.trim().toLowerCase()
+  return components.filter(({ name, description }) =>
+    (name + ' ' + description).toLowerCase().includes(filter),
+  )
+}

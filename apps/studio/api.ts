@@ -81,6 +81,7 @@ export async function api(request: Request, { DB, ORIGINALS, RELEASES }: Binding
     const parsed = entrySchema.safeParse(body.entry)
     if (!parsed.success || !Number.isSafeInteger(body.version)) return fail('Invalid draft')
     const e = parsed.data
+    if (e.kind === 'pattern') return fail('Templates are retired')
     const data = JSON.stringify(e)
     if (data.length > 400000) return fail('This draft is too large')
     const result =

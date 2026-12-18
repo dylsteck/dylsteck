@@ -9,7 +9,6 @@ Read the root AGENTS.md. Work from the workspace root. Start with the desired re
 
 ## Decide what to store
 
-- A repeated group of existing blocks can be a Studio template. Its internal kind is `pattern`. Inserting one copies the blocks. Named fields use `{{Title}}`.
 - A second layout over the same data can be a preset. Follow Recap list for a gallery variant. Keep the gallery ID and original item order. Omitted layout means the original grid. Preserve shared references so publishing one gallery updates all placements.
 - For distinct behavior or data, give the block a stable type. Store serializable props in D1. Keep executable code in the repository. Never evaluate authored JSX, scripts or arbitrary HTML.
 
@@ -24,6 +23,6 @@ Read the root AGENTS.md. Work from the workspace root. Start with the desired re
 
 Add a focused test in apps/studio/tests with a real public fixture, plus invalid input and old-data coverage. Run `pnpm test`, `pnpm check:content`, `pnpm studio:build`, `pnpm build`, then `pnpm typecheck`. The site build generates the route tree.
 
-Try the component from Components and the / picker. Check editing, autosave and reload, desktop and narrow previews, Markdown and any shared references. Use a disposable local draft or isolated Wrangler state. Leave existing drafts and production content untouched. Follow the repo's runtime checks when applicable.
+Try the component from the Components sidebar and the / picker. Check editing, autosave and reload, desktop and narrow previews, Markdown and any shared references. Use a disposable local draft or isolated Wrangler state. Leave existing drafts and production content untouched. Follow the repo's runtime checks when applicable.
 
 Report the insertion name, editable fields, what was tested and any rollout dependencies. Deploy compatible readers before publishing a new block type. Creating a component does not authorize a deployment or content publication.
