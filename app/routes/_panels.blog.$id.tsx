@@ -1,12 +1,12 @@
+import { ContentBlock } from '../components/content'
+import type { Part, Collection } from '../content/model'
+import { published } from '../content/published.server'
 import { createFileRoute, notFound } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
-import { serialize } from 'next-mdx-remote/serialize'
-import type { MDXRemoteSerializeResult } from 'next-mdx-remote'
-import { CustomMDX } from '../components/mdx'
 import ArticleOutline from '../components/article-outline'
 import DetailPanelToolbar from '../components/detail-panel-toolbar'
 import { usePanelLayout } from '../components/panel-layout-context'
-import { formatDate, getBlogPosts } from '../blog/utils'
+import { formatDate } from '../blog/utils'
 import { postYear } from '../content/document'
 import { extractArticleSections, type ArticleSection } from '../lib/headings'
 import { appUrl, bannerImg, createMiniAppEmbed } from '../sitemap'
@@ -18,7 +18,8 @@ type BlogData = {
   publishedAt: string
   image?: string
   cover?: string
-  serialized: MDXRemoteSerializeResult
+  blocks: Part[]
+  galleries: Collection[]
   postYear: number
   sections: ArticleSection[]
 }
@@ -26,10 +27,9 @@ type BlogData = {
 const getBlogData = createServerFn({ method: 'GET' })
   .validator((id: string) => id)
   .handler(async ({ data: id }): Promise<BlogData | null> => {
-    const post = getBlogPosts().find((p) => p.slug === id)
+    const catalog = await published()
+    const post = catalog.find(id)
     if (!post) return null
-
-    const serialized = await serialize(post.content)
 
     return {
       slug: post.slug,
@@ -37,8 +37,11 @@ const getBlogData = createServerFn({ method: 'GET' })
       summary: post.metadata.summary,
       publishedAt: post.metadata.publishedAt,
       image: post.metadata.image,
-      cover: post.metadata.cover,
-      serialized,
+      cover: post.metadata.cover ? new URL(post.metadata.cover, appUrl).href : undefined,
+      blocks: post.blocks,
+      galleries: catalog.galleries.filter((g) =>
+        post.blocks.some((b) => b.type === 'gallery' && b.id === g.key),
+      ),
       postYear: postYear(post.metadata.publishedAt),
       sections: extractArticleSections(post.content),
     }
@@ -59,14 +62,12 @@ export const Route = createFileRoute('/_panels/blog/$id')({
     const { title, summary: description, publishedAt, postYear, cover } = loaderData
     const id = params.id
     const useLegacyImage = postYear <= 2023
-    const ogImage = useLegacyImage
-      ? cover || bannerImg
-      : `${appUrl}/api/og/blog/${id}`
+    const ogImage = useLegacyImage ? cover || bannerImg : `${appUrl}/api/og/blog/${id}`
     const miniappImage = useLegacyImage
       ? cover || bannerImg
       : `${appUrl}/api/og/blog/${id}?miniapp=true`
     const miniAppEmbed = JSON.stringify(
-      createMiniAppEmbed('Read Post', miniappImage, `${appUrl}/blog/${id}`)
+      createMiniAppEmbed('Read Post', miniappImage, `${appUrl}/blog/${id}`),
     )
 
     return {
@@ -106,11 +107,7 @@ function BlogPost() {
     datePublished: new Date(data.publishedAt).toISOString(),
     dateModified: new Date(data.publishedAt).toISOString(),
     description: data.summary,
-    image: data.cover
-      ? [data.cover]
-      : data.image
-        ? [`${appUrl}${data.image}`]
-        : [bannerImg],
+    image: data.cover ? [data.cover] : data.image ? [`${appUrl}${data.image}`] : [bannerImg],
     url: `${appUrl}/blog/${data.slug}`,
     author: [
       {
@@ -125,22 +122,25 @@ function BlogPost() {
     <>
       <DetailPanelToolbar label="article" controlsId="blog-article" />
       {isExpanded && <ArticleOutline sections={data.sections} />}
-      <section id="blog-article" className="detail-content mx-auto w-full max-w-4xl px-6 pt-12 pb-12 min-[900px]:w-[70%] sm:px-8 sm:pt-16">
+      <section
+        id="blog-article"
+        className="detail-content mx-auto w-full max-w-4xl px-6 pt-12 pb-12 min-[900px]:w-[70%] sm:px-8 sm:pt-16"
+      >
         <script
           type="application/ld+json"
           suppressHydrationWarning
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
         />
-        <h1 className="title font-semibold text-2xl tracking-tighter">
-          {data.title}
-        </h1>
+        <h1 className="title font-semibold text-2xl tracking-tighter">{data.title}</h1>
         <div className="flex justify-between items-center mt-2 mb-8 text-sm">
           <p className="text-sm text-neutral-600 dark:text-neutral-400">
             {formatDate(data.publishedAt)}
           </p>
         </div>
         <article className="prose">
-          <CustomMDX source={data.serialized} />
+          {data.blocks.map((block, i) => (
+            <ContentBlock key={i} block={block} galleries={data.galleries} />
+          ))}
         </article>
       </section>
     </>

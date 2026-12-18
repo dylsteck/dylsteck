@@ -1,20 +1,15 @@
+import { published } from '../content/published.server'
 import { createFileRoute } from '@tanstack/react-router'
 import { socialLinks } from '../lib/constants'
-import { videos } from '../video/videos'
 import {
-  getPublishedBlogPosts,
   getRootMarkdownFiles,
-  processMarkdownComponents,
 } from '../blog/utils'
-
-function formatTitle(slug: string): string {
-  return slug.replace(/-/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase())
-}
 
 export const Route = createFileRoute('/llms-full.txt')({
   server: {
     handlers: {
       GET: async () => {
+        const {posts, videos}=await published()
         try {
           let content = `# Dylan Steck - Full Content\n\n`
           content += `This file contains all markdown content from [dylansteck.com](https://dylansteck.com)\n\n`
@@ -23,13 +18,13 @@ export const Route = createFileRoute('/llms-full.txt')({
           content += `- [Homepage](/) - Dylan Steck, Engineer at Coinbase\n`
           content += `- [RSS Feed](/rss) - RSS feed\n\n`
 
-          const blogPosts = getPublishedBlogPosts().sort((a, b) =>
+          const blogPosts = posts.sort((a, b) =>
             a.slug.localeCompare(b.slug)
           )
           if (blogPosts.length > 0) {
             content += `## Blog Posts\n\n`
             blogPosts.forEach((post) => {
-              content += `- [${formatTitle(post.slug)}](/blog/${post.slug})\n`
+              content += `- [${post.metadata.title}](/blog/${post.slug})\n`
             })
             content += `\n`
           }
@@ -50,13 +45,13 @@ export const Route = createFileRoute('/llms-full.txt')({
 
           getRootMarkdownFiles().forEach((file) => {
             content += `## ${file.path}\n\n`
-            content += processMarkdownComponents(file.content)
+            content += file.content
             content += `\n\n${'-'.repeat(60)}\n\n`
           })
 
           blogPosts.forEach((post) => {
-            content += `## ${formatTitle(post.slug)} - [/blog/${post.slug}](/blog/${post.slug})\n\n`
-            content += processMarkdownComponents(post.content)
+            content += `## ${post.metadata.title} - [/blog/${post.slug}](/blog/${post.slug})\n\n`
+            content += post.content
             content += `\n\n${'-'.repeat(60)}\n\n`
           })
 

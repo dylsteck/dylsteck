@@ -1,20 +1,20 @@
+import { published } from '../content/published.server'
 import { createFileRoute } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
 import ArticleRedirect from '../components/article-redirect'
-import { getBlogPosts } from '../blog/utils'
 import { postYear } from '../content/document'
 import { appUrl, bannerImg, createMiniAppEmbed } from '../sitemap'
 
 const getArticleMeta = createServerFn({ method: 'GET' })
   .validator((id: string) => id)
   .handler(async ({ data: id }) => {
-    const post = getBlogPosts().find((item) => item.slug === id)
+    const post = (await published()).find(id)
     if (!post) return null
     return {
       title: post.metadata.title,
       summary: post.metadata.summary,
       publishedAt: post.metadata.publishedAt,
-      cover: post.metadata.cover,
+      cover: post.metadata.cover ? new URL(post.metadata.cover,appUrl).href : undefined,
     }
   })
 

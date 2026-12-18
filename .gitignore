@@ -53,3 +53,4 @@ worker-configuration.d.ts
 
 # tanstack router generated
 app/routeTree.gen.ts
+/dist-studio/

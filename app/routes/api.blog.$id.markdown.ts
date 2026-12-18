@@ -1,12 +1,12 @@
+import { published } from '../content/published.server'
 import { createFileRoute } from '@tanstack/react-router'
-import { getBlogPosts, processMarkdownComponents } from '../blog/utils'
 
 export const Route = createFileRoute('/api/blog/$id/markdown')({
   server: {
     handlers: {
       GET: async ({ params }) => {
         const { id } = params
-        const post = getBlogPosts().find((post) => post.slug === id)
+        const post = (await published()).find(id)
 
         if (!post) {
           return new Response(JSON.stringify({ error: 'Post not found' }), {
@@ -15,7 +15,7 @@ export const Route = createFileRoute('/api/blog/$id/markdown')({
           })
         }
 
-        const processedContent = processMarkdownComponents(post.content)
+        const processedContent = post.content
 
         return new Response(processedContent, {
           headers: {

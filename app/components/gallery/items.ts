@@ -1,4 +1,4 @@
-import { GalleryItems, GalleryItemType } from "app/types";
+import { GalleryItems, GalleryItemType } from "../../types";
 
 const apostraphae = `'`;
 

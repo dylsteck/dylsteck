@@ -11,14 +11,16 @@
     "#/*": "./app/*"
   },
   "scripts": {
-    "dev": "vite dev --port 3000",
+    "dev": "bun studio/seed.ts && vite dev --port 3000",
     "build": "vite build",
-    "build:node": "DEPLOY_TARGET=node vite build",
+    "build:node": "DEPLOY_TARGET=node vite build && node scripts/copy-og-wasm.mjs",
     "start": "node .output/server/index.mjs",
     "preview": "vite preview",
     "check:content": "bun scripts/check-content-roundtrip.ts",
     "deploy": "bun run build && wrangler deploy",
-    "cf-typegen": "wrangler types"
+    "cf-typegen": "wrangler types",
+    "studio:build": "vite build -c studio/vite.config.ts",
+    "studio": "bun run studio:build && bun studio/seed.ts && wrangler dev studio/local.ts --config studio/wrangler.jsonc --local --ip 127.0.0.1 --port 8787 --persist-to .wrangler/state"
   },
   "dependencies": {
     "@farcaster/miniapp-sdk": "^0.2.3",
@@ -30,20 +32,31 @@
     "@tanstack/react-router-devtools": "^1.167.3",
     "@tanstack/react-start": "^1.169.5",
     "@tanstack/router-plugin": "^1.169.0",
+    "@tiptap/extension-image": "^3.35.2",
+    "@tiptap/markdown": "^3.35.2",
+    "@tiptap/react": "^3.35.2",
+    "@tiptap/starter-kit": "^3.35.2",
     "cf-workers-og": "^3.0.1",
-    "next-mdx-remote": "^5.0.0",
+    "diff": "^9.0.0",
+    "jose": "^6.3.1",
+    "lucide-react": "^1.94.0",
+    "markdown-it": "^15.1.0",
     "nitro": "npm:nitro-nightly@latest",
     "react": "19.2.3",
     "react-dom": "19.2.3",
     "react-farcaster-embed": "^1.11.0",
+    "react-markdown": "^10.1.0",
     "react-tweet": "^3.3.1",
     "sugar-high": "^0.9.5",
     "swr": "^2.5.1",
     "tailwindcss": "4.3.5",
-    "three": "^0.182.0"
+    "three": "^0.182.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "^1.67.0",
+    "@cloudflare/workers-types": "^5.20261216.1",
+    "@types/markdown-it": "^14.2.0",
     "@types/node": "24.10.1",
     "@types/react": "19.2.7",
     "@types/react-dom": "19.2.3",

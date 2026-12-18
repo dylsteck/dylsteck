@@ -1,81 +1,57 @@
+import MarkdownIt from 'markdown-it'
+import { published } from '../content/published.server'
 import { createFileRoute } from '@tanstack/react-router'
 import { appUrl } from '../lib/site'
-import { getPublishedBlogPosts, processMarkdownComponents } from '../blog/utils'
 
 function escapeXml(unsafe: string): string {
   return unsafe.replace(/[<>&'"]/g, (c: string): string => {
     switch (c) {
-      case '<': return '&lt;'
-      case '>': return '&gt;'
-      case '&': return '&amp;'
-      case "'": return '&apos;'
-      case '"': return '&quot;'
-      default: return c
+      case '<':
+        return '&lt;'
+      case '>':
+        return '&gt;'
+      case '&':
+        return '&amp;'
+      case "'":
+        return '&apos;'
+      case '"':
+        return '&quot;'
+      default:
+        return c
     }
   })
 }
 
-function convertMarkdownToHTML(markdown: string): string {
-  let html = markdown
-
-  html = html.replace(/^### (.*$)/gim, '<h3>$1</h3>')
-  html = html.replace(/^## (.*$)/gim, '<h2>$1</h2>')
-  html = html.replace(/^# (.*$)/gim, '<h1>$1</h1>')
-
-  html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-
-  html = html.replace(/\*(.*?)\*/g, '<em>$1</em>')
-  html = html.replace(/_(.*?)_/g, '<em>$1</em>')
-
-  html = html.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>')
-
-  html = html
-    .split('\n\n')
-    .map((para) => {
-      if (para.trim().startsWith('<')) {
-        return para
-      }
-      return para.trim() ? `<p>${para.trim()}</p>` : ''
-    })
-    .join('\n')
-
-  return html
-}
-
-function processMarkdownForRSS(content: string): string {
-  let processed = processMarkdownComponents(content)
-  processed = convertMarkdownToHTML(processed)
-  return processed
+const rssMarkdown = new MarkdownIt({ html: false })
+function processMarkdownForRSS(content: string) {
+  return rssMarkdown
+    .render(content)
+    .replaceAll(']]>', ']]&gt;')
+    .replaceAll('src="/media/', 'src="' + appUrl + '/media/')
 }
 
 export const Route = createFileRoute('/rss')({
   server: {
     handlers: {
       GET: async () => {
-        const allBlogs = getPublishedBlogPosts()
+        const allBlogs = (await published()).posts
         const itemsXml = allBlogs
           .sort((a, b) => {
-            if (
-              new Date(a.metadata.publishedAt) > new Date(b.metadata.publishedAt)
-            ) {
+            if (new Date(a.metadata.publishedAt) > new Date(b.metadata.publishedAt)) {
               return -1
             }
             return 1
           })
           .map((post: any) => {
-            const description = post.metadata.summary
-              ? escapeXml(post.metadata.summary)
-              : ''
+            const description = post.metadata.summary ? escapeXml(post.metadata.summary) : ''
             const fullContent = post.content ? processMarkdownForRSS(post.content) : ''
             const imageUrl = post.metadata.cover ?? ''
-            const imageType = imageUrl.endsWith('.png')
-              ? 'image/png'
-              : 'image/jpeg'
+            const imageType = imageUrl.endsWith('.png') ? 'image/png' : 'image/jpeg'
             const enclosure = imageUrl
-              ? `<enclosure url="${imageUrl}" type="${imageType}" />`
+              ? `<enclosure url="${escapeXml(new URL(imageUrl, appUrl).href)}" type="${imageType}" />`
               : ''
             return `<item>
-          <title>${post.metadata.title}</title>
+          <title>${escapeXml(post.metadata.title)}</title>
           <link>${`${appUrl}/blog/${post.slug}`}</link>
           <description>${description}</description>
           <content:encoded><![CDATA[${fullContent}]]></content:encoded>

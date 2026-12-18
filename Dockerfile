@@ -9,7 +9,7 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 # Nitro Node output for self-hosting. Cloudflare deploys use the default Vite target.
 ENV DEPLOY_TARGET=node
-RUN node node_modules/vite/bin/vite.js build
+RUN node node_modules/vite/bin/vite.js build && node scripts/copy-og-wasm.mjs
 
 FROM node:22-alpine
 WORKDIR /app

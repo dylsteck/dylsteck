@@ -1,18 +1,16 @@
+import { published } from '../content/published.server'
 import { createFileRoute } from '@tanstack/react-router'
-import { getPublishedBlogPosts } from '../blog/utils'
 import { publishedAtToFeedDate } from '../content/document'
-import { videos } from '../video/videos'
-import { appFeedItems } from '../lib/app-feed'
 import type { FeedItem } from '../lib/feed-types'
-import { CACHE_CONTROL } from '../lib/constants'
 import { parseDate, sortFeedItems } from '../lib/feed-utils'
 
 export const Route = createFileRoute('/api/feed')({
   server: {
     handlers: {
       GET: async () => {
+        const { posts, videos, apps } = await published()
         try {
-          const blogItems: FeedItem[] = getPublishedBlogPosts().map((post) => {
+          const blogItems: FeedItem[] = posts.map((post) => {
             const date = publishedAtToFeedDate(post.metadata.publishedAt)
             const cover = post.metadata.cover?.trim()
 
@@ -39,12 +37,19 @@ export const Route = createFileRoute('/api/feed')({
             description: video.description,
           }))
 
+          const appFeedItems: FeedItem[] = apps.map((a) => ({
+            id: 'app-' + a.key,
+            type: 'app',
+            title: a.title,
+            imageUrl: a.imageUrl,
+            url: a.url,
+          }))
           const items = sortFeedItems([...blogItems, ...videoItems, ...appFeedItems])
 
           return new Response(JSON.stringify({ items }), {
             headers: {
               'Content-Type': 'application/json',
-              'Cache-Control': CACHE_CONTROL.RECENT,
+              'Cache-Control': 'public, no-cache',
             },
           })
         } catch (error) {
@@ -57,7 +62,7 @@ export const Route = createFileRoute('/api/feed')({
             {
               status: 500,
               headers: { 'Content-Type': 'application/json' },
-            }
+            },
           )
         }
       },

@@ -1,16 +1,12 @@
+import { published } from '../content/published.server'
 import { createFileRoute } from '@tanstack/react-router'
 import { socialLinks } from '../lib/constants'
-import { videos } from '../video/videos'
-import { getPublishedBlogPosts } from '../blog/utils'
-
-function formatTitle(slug: string): string {
-  return slug.replace(/-/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase())
-}
 
 export const Route = createFileRoute('/llms.txt')({
   server: {
     handlers: {
       GET: async () => {
+        const {posts, videos}=await published()
         try {
           let content = `# Dylan Steck\n\n`
           content += `This is a directory of content on [dylansteck.com](https://dylansteck.com)\n\n`
@@ -19,14 +15,14 @@ export const Route = createFileRoute('/llms.txt')({
           content += `- [Homepage](/) - Dylan Steck, Engineer at Coinbase\n`
           content += `- [RSS Feed](/rss) - RSS feed\n\n`
 
-          const blogPosts = getPublishedBlogPosts().sort((a, b) =>
+          const blogPosts = posts.sort((a, b) =>
             a.slug.localeCompare(b.slug)
           )
           if (blogPosts.length > 0) {
             content += `## Blog Posts\n\n`
             content += `> For agents: Append \`.md\` to any blog post URL (e.g. \`/blog/agentic-workspaces.md\`), or use \`curl -H "Accept: text/markdown"\`, to receive markdown content.\n\n`
             blogPosts.forEach((post) => {
-              content += `- [${formatTitle(post.slug)}](/blog/${post.slug})\n`
+              content += `- [${post.metadata.title}](/blog/${post.slug})\n`
             })
             content += `\n`
           }

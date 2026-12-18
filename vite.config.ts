@@ -4,35 +4,34 @@ import viteReact from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { nitro } from 'nitro/vite'
 import { cloudflare } from '@cloudflare/vite-plugin'
-import { studioDevPlugin } from './app/studio/dev-plugin.ts'
+import { baseline } from './studio/import'
+import { resolve } from 'node:path'
 
 const isNodeTarget = process.env.DEPLOY_TARGET === 'node'
 
 export default defineConfig({
   resolve: {
     tsconfigPaths: true,
-    noExternal: [
-      'react-tweet',
-      'react-farcaster-embed',
-      '@farcaster/miniapp-sdk',
-      'cf-workers-og',
-      'next-mdx-remote',
-    ],
+    noExternal: ['react-tweet', 'react-farcaster-embed', '@farcaster/miniapp-sdk', 'cf-workers-og'],
   },
   ssr: {
-    noExternal: [
-      'react-tweet',
-      'react-farcaster-embed',
-      '@farcaster/miniapp-sdk',
-      'cf-workers-og',
-      'next-mdx-remote',
-    ],
+    noExternal: ['react-tweet', 'react-farcaster-embed', '@farcaster/miniapp-sdk', 'cf-workers-og'],
   },
   plugins: [
-    studioDevPlugin(),
-    isNodeTarget
-      ? nitro()
-      : cloudflare({ viteEnvironment: { name: 'ssr' } }),
+    isNodeTarget && {
+      name: 'public-snapshot',
+      enforce: 'pre',
+      resolveId(id, importer) {
+        if (id === 'virtual:studio-baseline') return '\0' + id
+        if (id.endsWith('/storage') && importer?.includes('/app/'))
+          return resolve('app/content/node-storage.ts')
+      },
+      load(id) {
+        if (id === '\0virtual:studio-baseline')
+          return 'export default ' + JSON.stringify(baseline())
+      },
+    },
+    isNodeTarget ? nitro() : cloudflare({ viteEnvironment: { name: 'ssr' } }),
     tailwindcss(),
     tanstackStart({
       srcDirectory: 'app',

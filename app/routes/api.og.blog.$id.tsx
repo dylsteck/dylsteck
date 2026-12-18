@@ -1,5 +1,5 @@
+import { published } from '../content/published.server'
 import { createFileRoute } from '@tanstack/react-router'
-import { getBlogPosts } from '../blog/utils'
 import { DS_ICON_GREY_SVG } from '../components/icons/ds-icon-grey'
 
 async function loadGoogleFont(font: string, text: string, weight: number = 400) {
@@ -22,7 +22,7 @@ export const Route = createFileRoute('/api/og/blog/$id')({
     handlers: {
       GET: async ({ request, params }) => {
         const { id } = params
-        const post = getBlogPosts().find((p) => p.slug === id)
+        const post = (await published()).find(id)
 
         if (!post) {
           return new Response('Post not found', { status: 404 })
@@ -204,7 +204,7 @@ export const Route = createFileRoute('/api/og/blog/$id')({
                   : []),
             ],
             headers: {
-              'Cache-Control': 'public, max-age=31536000, immutable',
+              'Cache-Control': 'public, no-cache',
             },
           }
         )

@@ -1,0 +1,9 @@
+.git
+.wrangler
+**/.wrangler
+**/.dev.vars
+.env*
+dist
+dist-studio
+node_modules
+.output

@@ -15,11 +15,7 @@ export type BlockSpec = {
   fields: BlockField[]
 }
 
-/**
- * The studio builds its forms from this list.
- * A new element also needs a branch in `canonicalBlock` (via these fields)
- * and a component on the MDX map in `app/components/mdx.tsx`.
- */
+// Legacy MDX import/export vocabulary. Live content is validated in model.ts.
 export const blockRegistry: BlockSpec[] = [
   {
     type: 'markdown',
@@ -80,19 +76,4 @@ export function blockSpec(type: BlockType): BlockSpec {
 export function blockField(block: Block, key: string): string {
   const value = (block as Record<string, unknown>)[key]
   return typeof value === 'string' ? value : ''
-}
-
-export function setBlockField(block: Block, key: string, value: string): Block {
-  const next: Record<string, unknown> = { ...block, [key]: value }
-  delete next.raw
-  return next as Block
-}
-
-export function createBlock(type: BlockType): Block {
-  const spec = blockSpec(type)
-  const block: Record<string, unknown> = { type }
-  for (const field of spec.fields) {
-    block[field.key] = ''
-  }
-  return block as Block
 }

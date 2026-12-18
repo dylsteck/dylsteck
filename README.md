@@ -14,7 +14,7 @@ Features/packages used include:
 - [Geist](https://vercel.com/font)
 - [TailwindCSS](https://tailwindcss.com/)
 - [TanStack Start](https://tanstack.com/start) on [Vite](https://vite.dev/) + [Cloudflare Workers](https://developers.cloudflare.com/workers/)
-- [MDX](https://mdxjs.com/) and Markdown support
+- Structured articles with Markdown, galleries and interactive React blocks
 - Optimized for SEO (sitemap, robots, JSON-LD schema)
 - RSS feed
 
@@ -26,6 +26,10 @@ Originally built on top of this [Next.js MDX boilerplate repo](https://github.co
 bun install
 bun run dev
 ```
+
+## Studio
+
+Run `bun run studio` in another terminal. Open [Studio](http://127.0.0.1:8787) to edit and [the site](http://localhost:3000) to see locally published changes. Both share local Wrangler state. [Studio setup and publishing](studio/README.md) covers Access, data import, media and rollback.
 
 ## Deployment
 
