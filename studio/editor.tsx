@@ -1,10 +1,23 @@
 import { slots, instantiate } from './patterns'
 import { useState, useEffect, useRef } from 'react'
+import { BubbleMenu } from '@tiptap/react/menus'
 import { EditorContent, useEditor } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import { Markdown } from '@tiptap/markdown'
 import Image from '@tiptap/extension-image'
 import {
+  Search,
+  X,
+  Type,
+  ImageIcon,
+  Images,
+  MessageCircle,
+  AtSign,
+  Play,
+  Film,
+  Columns2,
+  Blocks,
+  ChevronLeft,
   Bold,
   Italic,
   Link2,
@@ -40,14 +53,14 @@ type TextProps = {
   value: string
   change: (v: string) => void
   insert: (parts: Part[]) => void
-  menu: () => void
+  menu: (before: string, after: string) => void
 }
 function RichText(props: TextProps) {
   const latest = useRef(props)
   latest.current = props
   const editor = useEditor({
     extensions: [
-      StarterKit.configure({ link: { openOnClick: false } }),
+      StarterKit.configure({ trailingNode: false, link: { openOnClick: false } }),
       Image.configure({ inline: true }),
       Markdown,
     ],
@@ -56,7 +69,12 @@ function RichText(props: TextProps) {
     editorProps: {
       handleKeyDown(view, event) {
         if (event.key === '/' && !view.state.selection.$from.parent.textContent) {
-          latest.current.menu()
+          if (!editor?.markdown) return false
+          const { from, to } = view.state.selection
+          latest.current.menu(
+            editor.markdown.serialize(view.state.doc.cut(0, from).toJSON()).trim(),
+            editor.markdown.serialize(view.state.doc.cut(to).toJSON()).trim(),
+          )
           return true
         }
         return false
@@ -75,13 +93,23 @@ function RichText(props: TextProps) {
         return true
       },
     },
-    onUpdate: ({ editor }) => latest.current.change(editor.getMarkdown()),
+    // Registering editor plugins can emit a transaction before any typing.
+    onUpdate: ({ editor, transaction }) => {
+      if (transaction.docChanged) latest.current.change(editor.getMarkdown())
+    },
   })
   if (!editor) return null
   const run = () => editor.chain().focus()
   return (
     <div className="rich">
-      <div className="tools" onMouseDown={(e) => e.preventDefault()}>
+      <BubbleMenu
+        editor={editor}
+        className="tools"
+        updateDelay={50}
+        options={{ placement: 'top', offset: 8 }}
+        appendTo={() => document.querySelector<HTMLElement>('.studio')!}
+        onMouseDown={(e) => e.preventDefault()}
+      >
         <button title="Bold" onClick={() => run().toggleBold().run()}>
           <Bold />
         </button>
@@ -110,7 +138,7 @@ function RichText(props: TextProps) {
         <button title="Quote" onClick={() => run().toggleBlockquote().run()}>
           <Quote />
         </button>
-      </div>
+      </BubbleMenu>
       <EditorContent editor={editor} />
     </div>
   )
@@ -219,6 +247,145 @@ const defaults: Record<string, Part> = {
     afterLabel: 'After',
   },
 }
+const blockIcons: Record<string, typeof Type> = {
+  Text: Type,
+  Image: ImageIcon,
+  Gallery: Images,
+  Cast: MessageCircle,
+  Tweet: AtSign,
+  YouTube: Play,
+  Video: Film,
+  Comparison: Columns2,
+}
+function BlockPicker({
+  patterns,
+  insert,
+  close,
+}: {
+  patterns: Entry[]
+  insert: (parts: Part[]) => void
+  close: () => void
+}) {
+  const [pattern, setPattern] = useState<Extract<Entry, { kind: 'pattern' }> | null>(null)
+  const [values, setValues] = useState<Record<string, string>>({})
+  const dialog = useRef<HTMLDialogElement>(null)
+  const [query, setQuery] = useState('')
+  const [index, setIndex] = useState(0)
+  const items = [
+    ...Object.entries(defaults).map(([name, block]) => ({
+      name,
+      icon: blockIcons[name],
+      pick: () => insert([block]),
+    })),
+    ...patterns
+      .filter((p) => p.kind === 'pattern')
+      .map((p) => ({
+        name: p.title,
+        icon: Blocks,
+        pick: () => (slots(p.blocks).length ? setPattern(p) : insert(p.blocks)),
+      })),
+  ].filter((item) => item.name.toLowerCase().includes(query.toLowerCase().trim()))
+  useEffect(() => {
+    const el = dialog.current!
+    el.showModal()
+    return () => el.close()
+  }, [])
+  useEffect(() => {
+    dialog.current?.querySelector('input')?.focus()
+  }, [pattern])
+  useEffect(() => {
+    dialog.current?.querySelector('.current')?.scrollIntoView({ block: 'nearest' })
+  }, [index])
+  return (
+    <dialog
+      ref={dialog}
+      aria-label="Insert block"
+      className="picker"
+      onCancel={close}
+      onClick={(e) => {
+        if (e.target === dialog.current) close()
+      }}
+    >
+      <div>
+        {pattern ? (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault()
+              insert(instantiate(pattern.blocks, values))
+            }}
+          >
+            <div className="row">
+              <button type="button" title="Back" onClick={() => setPattern(null)}>
+                <ChevronLeft />
+              </button>
+              <strong>{pattern.title}</strong>
+            </div>
+            {slots(pattern.blocks).map((name) => (
+              <Field
+                key={name}
+                label={name}
+                value={values[name] ?? ''}
+                onChange={(value) => setValues({ ...values, [name]: value })}
+              />
+            ))}
+            <button
+              className="primary"
+              disabled={slots(pattern.blocks).some((name) => !values[name])}
+            >
+              Insert pattern
+            </button>
+          </form>
+        ) : (
+          <>
+            <div className="search">
+              <Search />
+              <input
+                aria-label="Find a block or pattern"
+                placeholder="Find a block or pattern"
+                value={query}
+                onChange={(e) => {
+                  setQuery(e.target.value)
+                  setIndex(0)
+                }}
+                onKeyDown={(e) => {
+                  if (!items.length) return
+                  if (e.key === 'Enter') {
+                    e.preventDefault()
+                    items[index]?.pick()
+                  }
+                  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                    e.preventDefault()
+                    setIndex(
+                      (index + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length,
+                    )
+                  }
+                }}
+              />
+              <button title="Close" onClick={close}>
+                <X />
+              </button>
+            </div>
+            <div className="choices">
+              {!items.length && <div className="empty">No matching blocks</div>}
+              {items.map(({ name, icon: Icon, pick }, i) => (
+                <button
+                  key={name + i}
+                  className={i === index ? 'current' : ''}
+                  onClick={pick}
+                  onMouseMove={() => setIndex(i)}
+                >
+                  <Icon />
+                  {name}
+                  {Icon === Blocks && <small>Pattern</small>}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+      </div>
+    </dialog>
+  )
+}
 function move<T>(list: T[], from: number, to: number) {
   const copy = list.slice()
   if (from < 0 || to < 0 || to >= list.length) return list
@@ -278,15 +445,23 @@ export function Body({
 }: BodyProps) {
   const [active, select] = useState(-1)
   const [menu, setMenu] = useState<number | null>(null)
-  const [pattern, setPattern] = useState<Extract<Entry, { kind: 'pattern' }> | null>(null)
-  const [values, setValues] = useState<Record<string, string>>({})
+  const split = useRef<{ before: string; after: string } | null>(null)
+  const [name, setName] = useState('')
   const [range, setRange] = useState(1)
   const drag = useRef(-1)
   const [generation, bump] = useState(0)
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    if (menu !== null) ref.current?.querySelector<HTMLButtonElement>('.picker button')?.focus()
-  }, [menu])
+    if (active < 0) return
+    const el = ref.current?.querySelector<HTMLElement>('.inspector')
+    if (!el) return
+    const bounds = el.getBoundingClientRect()
+    if (bounds.bottom > innerHeight || bounds.top < 64)
+      el.scrollIntoView({
+        block: 'center',
+        behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+      })
+  }, [active])
   function replace(next: Part[], at: number) {
     change(next)
     bump((g) => g + 1)
@@ -295,79 +470,36 @@ export function Body({
     setMenu(null)
   }
   function insert(at: number, parts: Part[]) {
-    replace([...blocks.slice(0, at), ...structuredClone(parts), ...blocks.slice(at)], at)
+    const tail = blocks.slice(at)
+    if (split.current) {
+      const { before, after } = split.current
+      split.current = null
+      tail.splice(0, 1, ...(after ? [{ type: 'markdown' as const, source: after }] : []))
+      const head = blocks.slice(0, at)
+      if (before) {
+        head.push({ type: 'markdown', source: before })
+        at++
+      }
+      replace([...head, ...structuredClone(parts), ...tail], at)
+    } else replace([...blocks.slice(0, at), ...structuredClone(parts), ...tail], at)
     requestAnimationFrame(() => {
       const el = ref.current?.querySelectorAll<HTMLElement>('.piece')[at]
       el?.scrollIntoView({ block: 'center' })
       el?.querySelector<HTMLElement>('.tiptap')?.focus()
     })
   }
-  function picker(i: number) {
-    return menu === i ? (
-      <div
-        className="picker"
-        onKeyDown={(e) => {
-          if (e.key === 'Escape') setMenu(null)
-        }}
-      >
-        {Object.entries(defaults).map(([name, b]) => (
-          <button key={name} onClick={() => insert(i, [b])}>
-            {name}
-          </button>
-        ))}
-        {patterns.map(
-          (p) =>
-            p.kind === 'pattern' && (
-              <button
-                key={p.key}
-                onClick={() => {
-                  if (!slots(p.blocks).length) insert(i, p.blocks)
-                  else {
-                    setValues({})
-                    setPattern(p)
-                  }
-                }}
-              >
-                ◇ {p.title}
-              </button>
-            ),
-        )}
-        <button
-          onClick={() => {
-            setMenu(null)
-            setPattern(null)
-          }}
-        >
-          Cancel
-        </button>
-        {pattern && (
-          <div className="w-full p-2">
-            <strong>{pattern.title}</strong>
-            {slots(pattern.blocks).map((name) => (
-              <Field
-                key={name}
-                label={name}
-                value={values[name] ?? ''}
-                onChange={(value) => setValues({ ...values, [name]: value })}
-              />
-            ))}
-            <button
-              className="primary"
-              disabled={slots(pattern.blocks).some((name) => !values[name])}
-              onClick={() => {
-                insert(i, instantiate(pattern.blocks, values))
-                setPattern(null)
-              }}
-            >
-              Insert pattern
-            </button>
-          </div>
-        )}
-      </div>
-    ) : null
-  }
   return (
     <div ref={ref}>
+      {menu !== null && (
+        <BlockPicker
+          patterns={patterns}
+          insert={(parts) => insert(menu, parts)}
+          close={() => {
+            split.current = null
+            setMenu(null)
+          }}
+        />
+      )}
       {blocks.map((b, i) => {
         const patch = (fields: Partial<Part>) =>
           change(blocks.map((part, n) => (n === i ? ({ ...part, ...fields } as Part) : part)))
@@ -375,11 +507,11 @@ export function Body({
         const selected = active === i
         return (
           <div key={generation + '-' + i}>
-            {picker(i)}
             <div
               className={'piece ' + (selected ? 'selected' : '')}
-              onFocus={() => select(i)}
-              onClick={() => select(i)}
+              onKeyDown={(e) => {
+                if (e.key === 'Escape') select(-1)
+              }}
               onDragOver={(e) => e.preventDefault()}
               onDrop={async (e) => {
                 e.preventDefault()
@@ -396,12 +528,14 @@ export function Body({
                 </button>
                 <button
                   draggable
+                  aria-expanded={selected}
+                  onClick={() => select(selected ? -1 : i)}
                   onDragStart={(e) => {
                     drag.current = i
                     e.dataTransfer.setData('text/plain', String(i))
                   }}
                   onDragEnd={() => (drag.current = -1)}
-                  title="Drag block"
+                  title="Block options · drag to reorder"
                 >
                   <GripVertical />
                 </button>
@@ -416,10 +550,26 @@ export function Body({
                       i + parts.length - 2,
                     )
                   }
-                  menu={() => setMenu(i + 1)}
+                  menu={(before, after) => {
+                    split.current = { before, after }
+                    setMenu(i)
+                  }}
                 />
               ) : (
-                <div className="graphic" tabIndex={0}>
+                <div
+                  className="graphic"
+                  role="button"
+                  aria-label={'Edit ' + b.type}
+                  aria-expanded={selected}
+                  tabIndex={0}
+                  onClick={() => select(selected ? -1 : i)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault()
+                      select(selected ? -1 : i)
+                    }
+                  }}
+                >
                   <ContentBlock block={b} galleries={galleries} />
                 </div>
               )}
@@ -495,44 +645,54 @@ export function Body({
                     (['beforeLabel', 'before', 'afterLabel', 'after'] as const).map((k) => (
                       <Field
                         key={k}
-                        label={k}
+                        label={
+                          {
+                            beforeLabel: 'Left heading',
+                            before: 'Left text',
+                            afterLabel: 'Right heading',
+                            after: 'Right text',
+                          }[k]
+                        }
                         long={!k.includes('Label')}
                         value={b[k]}
                         onChange={(v) => patch({ [k]: v })}
                       />
                     ))}
-                  <div className="row">
+                  <div className="row between">
                     <button onClick={() => setMenu(i + 1)}>+ Insert below</button>
-                    <details>
-                      <summary>Save pattern</summary>
-                      <label>
-                        Blocks from here{' '}
-                        <input
-                          type="number"
-                          min={1}
-                          max={blocks.length - i}
-                          value={range}
-                          onChange={(e) => setRange(Number(e.target.value))}
-                        />
-                      </label>
-                      <button
-                        disabled={range < 1}
-                        onClick={() => {
-                          const name = prompt('Pattern name')
-                          if (name) savePattern(name, blocks.slice(i, i + Math.max(1, range)))
-                        }}
-                      >
-                        Save
-                      </button>
-                    </details>
+                    <button onClick={() => select(-1)}>Done</button>
                   </div>
+                  <details>
+                    <summary>Save pattern</summary>
+                    <Field label="Pattern name" value={name} onChange={setName} />
+                    <label>
+                      Blocks from here{' '}
+                      <input
+                        type="number"
+                        min={1}
+                        max={blocks.length - i}
+                        value={range}
+                        onChange={(e) => setRange(Number(e.target.value))}
+                      />
+                    </label>
+                    <button
+                      className="primary"
+                      disabled={!name.trim() || range < 1 || range > blocks.length - i}
+                      onClick={() => {
+                        savePattern(name.trim(), blocks.slice(i, i + range))
+                        setName('')
+                        select(-1)
+                      }}
+                    >
+                      Save
+                    </button>
+                  </details>
                 </div>
               )}
             </div>
           </div>
         )
       })}
-      {picker(blocks.length)}
       <button className="add" onClick={() => setMenu(blocks.length)}>
         <Plus /> Add block
       </button>

@@ -1,12 +1,13 @@
 import Viewport from './viewport'
-import { DS_ICON_GREY_SVG } from '../app/components/icons/ds-icon-grey'
+import { LibraryRail } from './library'
 import React, { useState, useEffect, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
 import { diffLines } from 'diff'
 import {
   PanelLeft,
-  Search,
-  Plus,
+  Ellipsis,
+  Eye,
+  Pencil,
   History,
   Undo2,
   Redo2,
@@ -24,6 +25,7 @@ import { Body, Field, GalleryEditor, Picture, source, embed } from './editor'
 import { slugifyTitle } from '../app/content/document'
 import { formatDate } from '../app/blog/utils'
 import '../app/global.css'
+import 'react-farcaster-embed/dist/styles.css'
 import './style.css'
 
 async function request<T>(path: string, body?: unknown): Promise<T> {
@@ -43,14 +45,7 @@ async function request<T>(path: string, body?: unknown): Promise<T> {
   if (!r.ok) throw Error(data.error || 'Request failed')
   return data
 }
-const kinds = {
-  post: 'Posts',
-  app: 'Apps',
-  gallery: 'Galleries',
-  video: 'Videos',
-  pattern: 'Patterns',
-}
-type Kind = keyof typeof kinds
+type Kind = Entry['kind']
 const equal = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 function create(kind: Kind, title: string): Entry {
   const base = { title, key: crypto.randomUUID() }
@@ -106,8 +101,27 @@ function Studio({ initial }: { initial: Library }) {
     initial.drafts[0]
   const [entry, setEntry] = useState(first.entry)
   const [kind, setKind] = useState<Kind>(entry.kind)
-  const [query, search] = useState('')
-  const [rail, setRail] = useState(innerWidth > 800)
+  const [narrow, setNarrow] = useState(innerWidth <= 800)
+  const [rail, setRail] = useState(!narrow)
+  const [compact, setCompact] = useState(innerWidth <= 540)
+  useEffect(() => {
+    const drawer = matchMedia('(max-width:800px)')
+    const tools = matchMedia('(max-width:540px)')
+    const onDrawer = () => {
+      setNarrow(drawer.matches)
+      setRail(!drawer.matches)
+    }
+    const onTools = () => {
+      setCompact(tools.matches)
+      setPhone(false)
+    }
+    drawer.addEventListener('change', onDrawer)
+    tools.addEventListener('change', onTools)
+    return () => {
+      drawer.removeEventListener('change', onDrawer)
+      tools.removeEventListener('change', onTools)
+    }
+  }, [])
   const [panel, setPanel] = useState<'settings' | 'history' | 'review' | 'preview' | null>(null)
   const [phone, setPhone] = useState(false)
   const [history, setHistory] = useState<Draft[]>([])
@@ -121,13 +135,24 @@ function Studio({ initial }: { initial: Library }) {
   const input = useRef<HTMLInputElement>(null)
   const canvas = useRef<HTMLElement>(null)
   const previous = useRef<string>('')
+  const dialog = useRef<HTMLDialogElement>(null)
+  useEffect(() => {
+    const el = dialog.current
+    if (!el) return
+    el.showModal()
+    return () => el.close()
+  }, [panel])
+  const preview = panel === 'preview'
+  const editorScroll = useRef(0)
+  React.useLayoutEffect(() => {
+    if (!preview && canvas.current) canvas.current.scrollTop = editorScroll.current
+  }, [preview])
   const dirty = !equal(saved.entry, entry)
   const locked = busy || dirty || uploading
   const live = lib.live.entries.find((e) => e.key === entry.key)
   const entries = lib.drafts.map((d) => d.entry)
   const galleries = entries.filter((e) => e.kind === 'gallery')
   const patterns = entries.filter((e) => e.kind === 'pattern')
-  const preview = panel === 'preview'
   const affected = lib.live.entries.filter(
     (e) => e.kind === 'post' && e.blocks.some((b) => b.type === 'gallery' && b.id === entry.key),
   )
@@ -170,8 +195,8 @@ function Studio({ initial }: { initial: Library }) {
     undo.current = []
     redo.current = []
     bump((g) => g + 1)
-    search('')
     if (innerWidth <= 800) setRail(false)
+    editorScroll.current = 0
     canvas.current?.scrollTo(0, 0)
   }
   async function add(e: Entry, focus = true) {
@@ -214,9 +239,13 @@ function Studio({ initial }: { initial: Library }) {
   }, [entry, saved, busy, error])
   useEffect(() => {
     function key(e: KeyboardEvent) {
-      if (e.key === 'Escape') setPanel(null)
-      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+      if (e.key === 'Escape' && !document.querySelector('dialog[open]')) {
+        if (panel) setPanel(null)
+        else if (innerWidth <= 800) setRail(false)
+      }
+      if ((e.metaKey || e.ctrlKey) && e.key === 'k' && !document.querySelector('dialog[open]')) {
         e.preventDefault()
+        setPanel(null)
         setRail(true)
         requestAnimationFrame(() => input.current?.focus())
       }
@@ -233,7 +262,7 @@ function Studio({ initial }: { initial: Library }) {
       window.removeEventListener('keydown', key)
       window.removeEventListener('beforeunload', unload)
     }
-  }, [locked])
+  }, [locked, panel])
   async function publish(action: string, id?: string) {
     if (locked) return
     setBusy(true)
@@ -279,91 +308,27 @@ function Studio({ initial }: { initial: Library }) {
       }
     },
   }
-  const list = lib.drafts
-    .filter((d) =>
-      query ? d.entry.title.toLowerCase().includes(query.toLowerCase()) : d.entry.kind === kind,
-    )
-    .sort(
-      (a, b) =>
-        b.updated - a.updated ||
-        (!query && a.entry.kind === 'post' && b.entry.kind === 'post'
-          ? b.entry.publishedAt.localeCompare(a.entry.publishedAt)
-          : a.entry.title.localeCompare(b.entry.title)),
-    )
+  const railVisible = rail && !preview
   const previewGalleries = lib.live.entries.filter((e) => e.kind === 'gallery')
   return (
-    <div className="studio">
-      {rail && !preview && (
-        <aside>
-          <div className="brand">
-            <img alt="" src={'data:image/svg+xml,' + encodeURIComponent(DS_ICON_GREY_SVG)} /> Studio
-            <button className="close" title="Hide library" onClick={() => setRail(false)}>
-              <PanelLeft />
-            </button>
-          </div>
-          <div className="search">
-            <Search />
-            <input
-              ref={input}
-              placeholder="Search everything"
-              value={query}
-              onChange={(e) => search(e.target.value)}
-            />
-            <kbd>⌘K</kbd>
-          </div>
-          <nav>
-            {(Object.keys(kinds) as Kind[]).map((k) => (
-              <button
-                key={k}
-                aria-pressed={kind === k && !query}
-                className={kind === k && !query ? 'current' : ''}
-                onClick={() => {
-                  setKind(k)
-                  search('')
-                }}
-              >
-                {kinds[k]}
-              </button>
-            ))}
-          </nav>
-          <div className="row between section">
-            <span>
-              {query ? 'Results' : kinds[kind]} ({list.length})
-            </span>
-            <button
-              disabled={locked}
-              title={'New ' + kind}
-              onClick={() => {
-                const name = prompt('Name your ' + kind)
-                if (name?.trim()) add(create(kind, name.trim()))
-              }}
-            >
-              <Plus />
-            </button>
-          </div>
-          <div className="library">
-            {list.map(({ entry: e, ...d }) => (
-              <button
-                key={e.key}
-                disabled={locked}
-                className={e.key === entry.key ? 'current' : ''}
-                onClick={() => open({ entry: e, ...d })}
-              >
-                <span>{e.title || 'Untitled'}</span>
-                {e.kind !== 'pattern' &&
-                  !equal(
-                    e,
-                    lib.live.entries.find((x) => x.key === e.key),
-                  ) && <i title="Unpublished changes" />}
-              </button>
-            ))}
-          </div>
-          <button className="export" onClick={() => download('studio-export', lib)}>
-            <Download /> Export library
-          </button>
-        </aside>
+    <div className={'studio' + (railVisible ? ' library-open' : '')}>
+      {railVisible && (
+        <button className="rail-mask" aria-label="Dismiss library" onClick={() => setRail(false)} />
       )}
-      <main>
+      <LibraryRail
+        visible={railVisible}
+        library={lib}
+        entry={entry}
+        input={input}
+        kind={kind}
+        setKind={setKind}
+        locked={locked}
+        open={open}
+        hide={() => setRail(false)}
+        add={(name) => add(create(kind, name))}
+        download={() => download('studio-export', lib)}
+      />
+      <main inert={narrow && railVisible}>
         <header>
           {!preview && !rail && (
             <button
@@ -376,6 +341,7 @@ function Studio({ initial }: { initial: Library }) {
           )}
           {previous.current && !preview && (
             <button
+              className="previous"
               title="Previous entry"
               disabled={locked}
               onClick={() => open(lib.drafts.find((d) => d.entry.key === previous.current)!)}
@@ -383,7 +349,7 @@ function Studio({ initial }: { initial: Library }) {
               <ArrowLeft />
             </button>
           )}
-          <span className="status">
+          <span role="status" className={'status' + (equal(entry, live) ? ' live' : '')}>
             {error
               ? 'Check draft'
               : uploading
@@ -398,204 +364,248 @@ function Studio({ initial }: { initial: Library }) {
           </span>
           <span className="space" />
           {preview ? (
-            <button onClick={() => setPhone(!phone)}>
-              {phone ? <Monitor /> : <Smartphone />}
-              {phone ? 'Desktop' : 'Phone'}
-            </button>
+            !compact && (
+              <button onClick={() => setPhone(!phone)}>
+                {phone ? <Monitor /> : <Smartphone />}
+                {phone ? 'Desktop' : 'Phone'}
+              </button>
+            )
           ) : (
             <>
-              {undo.current.length > 0 && (
-                <button title="Undo" onClick={() => revert(undo.current, redo.current)}>
-                  <Undo2 />
+              {compact && (
+                <button popoverTarget="editing-actions" title="More actions">
+                  <Ellipsis />
                 </button>
               )}
-              {redo.current.length > 0 && (
-                <button title="Redo" onClick={() => revert(redo.current, undo.current)}>
-                  <Redo2 />
-                </button>
-              )}
-              <button
-                title="History"
-                disabled={locked}
-                onClick={async () => {
-                  try {
-                    setHistory(await request<Draft[]>('history?key=' + entry.key))
-                    setPanel('history')
-                  } catch (err) {
-                    setError(String(err))
-                  }
+              <div
+                id="editing-actions"
+                className="editing-actions"
+                popover={compact ? 'auto' : undefined}
+                onClick={(e) => {
+                  if (compact && (e.target as Element).closest('button'))
+                    e.currentTarget.hidePopover()
                 }}
               >
-                <History />
-              </button>
-              <button title="Details" onClick={() => setPanel('settings')}>
-                <Settings2 />
-              </button>
+                {undo.current.length > 0 && (
+                  <button
+                    className="undo"
+                    title="Undo"
+                    onClick={() => revert(undo.current, redo.current)}
+                  >
+                    <Undo2 />
+                    {compact && 'Undo'}
+                  </button>
+                )}
+                {redo.current.length > 0 && (
+                  <button
+                    className="undo"
+                    title="Redo"
+                    onClick={() => revert(redo.current, undo.current)}
+                  >
+                    <Redo2 />
+                    {compact && 'Redo'}
+                  </button>
+                )}
+                <button
+                  title="History"
+                  disabled={locked}
+                  onClick={async () => {
+                    try {
+                      setHistory(await request<Draft[]>('history?key=' + entry.key))
+                      setPanel('history')
+                    } catch (err) {
+                      setError(String(err))
+                    }
+                  }}
+                >
+                  <History />
+                  {compact && 'History'}
+                </button>
+                <button title="Details" onClick={() => setPanel('settings')}>
+                  <Settings2 />
+                  {compact && 'Details'}
+                </button>
+              </div>
             </>
           )}
-          <button onClick={() => setPanel(preview ? null : 'preview')}>
+          <button
+            className="mode"
+            onClick={() => {
+              if (!preview) editorScroll.current = canvas.current?.scrollTop ?? 0
+              setPanel(preview ? null : 'preview')
+            }}
+          >
+            {preview ? <Pencil /> : <Eye />}
             {preview ? 'Edit' : 'Preview'}
           </button>
           {entry.kind !== 'pattern' && (
             <button
-              className={equal(live, entry) ? '' : 'primary'}
+              className={equal(live, entry) ? 'manage' : 'primary'}
               disabled={locked}
               onClick={() => setPanel('review')}
             >
-              {equal(live, entry) ? 'Manage' : 'Publish'}
+              {equal(live, entry) ? 'Manage' : compact ? 'Review' : 'Review changes'}
             </button>
           )}
         </header>
         {error && (
-          <div className="warning">
+          <div className="warning" role="alert">
             {error} <button onClick={() => download('recovery', entry)}>Export draft</button>{' '}
             <button onClick={() => setError('')}>Retry</button>
           </div>
         )}
         <section className="scroll" ref={canvas} inert={uploading}>
-          <Viewport phone={preview && phone}>
-            <div
-              className={'paper ' + (preview && phone ? 'phone' : '')}
-              key={entry.key + '-' + generation}
-            >
-              {preview ? (
-                <h1>{entry.title}</h1>
-              ) : (
-                <textarea
-                  className="title"
-                  rows={1}
-                  aria-label="Title"
-                  placeholder="Untitled"
-                  value={entry.title}
-                  onChange={(e) => edit({ ...entry, title: e.target.value })}
-                />
-              )}
-              {entry.kind === 'post' && (
-                <div className="date">
-                  {entry.publishedAt ? formatDate(entry.publishedAt) : 'No date'}
-                </div>
-              )}
-              {entry.kind === 'pattern' && !preview && (
-                <p className="date">
-                  Use <code>{'{{Title}}'}</code> or another field name in your blocks. Fill in the
-                  fields when you insert this pattern.
-                </p>
-              )}
-              {'blocks' in entry && (
-                <article className="prose">
-                  {preview ? (
-                    entry.blocks.map((block, i) => (
-                      <ContentBlock key={i} block={block} galleries={previewGalleries} />
-                    ))
-                  ) : (
-                    <Body
-                      blocks={entry.blocks}
-                      change={(blocks) => edit({ ...entry, blocks })}
-                      galleries={galleries}
-                      patterns={patterns}
-                      assets={assets}
-                      open={(key) => {
-                        const d = lib.drafts.find((x) => x.entry.key === key)
-                        if (d) open(d)
-                      }}
-                      savePattern={(title, blocks) =>
-                        add({ key: crypto.randomUUID(), kind: 'pattern', title, blocks }, false)
-                      }
-                    />
-                  )}
-                </article>
-              )}
-              {entry.kind === 'gallery' &&
-                (preview ? (
-                  <Gallery item={entry} />
+          <div
+            className={preview ? 'document-view preview' : 'document-view'}
+            key={entry.key + String(preview)}
+          >
+            <Viewport phone={preview && phone}>
+              <div
+                className={'paper ' + (preview && phone ? 'phone' : '')}
+                key={entry.key + '-' + generation}
+              >
+                {preview ? (
+                  <h1>{entry.title}</h1>
                 ) : (
-                  <GalleryEditor entry={entry} change={edit} assets={assets} />
-                ))}
-              {entry.kind === 'app' && (
-                <>
-                  <a
-                    className="card"
-                    href={/^https?:/.test(entry.url) ? entry.url : undefined}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    {entry.imageUrl && <img src={source(entry.imageUrl)} alt="" />}
-                    {entry.title} ↗
-                  </a>
-                  {!preview && (
-                    <>
-                      <Field
-                        label="Destination"
-                        value={entry.url}
-                        onChange={(url) => edit({ ...entry, url })}
-                      />
-                      <Picture
-                        value={entry.imageUrl}
-                        onChange={(imageUrl) => edit({ ...entry, imageUrl })}
+                  <textarea
+                    className="title"
+                    rows={1}
+                    aria-label="Title"
+                    placeholder="Untitled"
+                    value={entry.title}
+                    onChange={(e) => edit({ ...entry, title: e.target.value })}
+                  />
+                )}
+                {entry.kind === 'post' && (
+                  <div className="date">
+                    {entry.publishedAt ? formatDate(entry.publishedAt) : 'No date'}
+                  </div>
+                )}
+                {entry.kind === 'pattern' && !preview && (
+                  <p className="date">
+                    Use <code>{'{{Title}}'}</code> or another field name in your blocks. Fill in the
+                    fields when you insert this pattern.
+                  </p>
+                )}
+                {'blocks' in entry && (
+                  <article className="prose">
+                    {preview ? (
+                      entry.blocks.map((block, i) => (
+                        <ContentBlock key={i} block={block} galleries={previewGalleries} />
+                      ))
+                    ) : (
+                      <Body
+                        blocks={entry.blocks}
+                        change={(blocks) => edit({ ...entry, blocks })}
+                        galleries={galleries}
+                        patterns={patterns}
                         assets={assets}
-                      />
-                      <label>
-                        <input
-                          type="checkbox"
-                          checked={entry.hidden}
-                          onChange={(e) => edit({ ...entry, hidden: e.target.checked })}
-                        />{' '}
-                        Hide from feed
-                      </label>
-                    </>
-                  )}
-                </>
-              )}
-              {entry.kind === 'video' && (
-                <>
-                  <ContentBlock block={{ type: 'youtube', id: entry.id }} galleries={[]} />
-                  {preview ? (
-                    <p>{entry.description}</p>
-                  ) : (
-                    <>
-                      <Field
-                        label="YouTube URL or ID"
-                        value={entry.id}
-                        onChange={(v) => {
-                          const p = embed(v)
-                          edit({ ...entry, id: p?.type === 'youtube' ? p.id : v })
+                        open={(key) => {
+                          const d = lib.drafts.find((x) => x.entry.key === key)
+                          if (d) open(d)
                         }}
+                        savePattern={(title, blocks) =>
+                          add({ key: crypto.randomUUID(), kind: 'pattern', title, blocks }, false)
+                        }
                       />
-                      <Field
-                        label="Description"
-                        long
-                        value={entry.description}
-                        onChange={(description) => edit({ ...entry, description })}
-                      />
-                      <Field
-                        label="Date"
-                        value={entry.date}
-                        onChange={(date) => edit({ ...entry, date })}
-                      />
-                      <Picture
-                        value={entry.banner}
-                        label="Banner"
-                        onChange={(banner) => edit({ ...entry, banner })}
-                        assets={assets}
-                      />
-                    </>
-                  )}
-                </>
-              )}
-            </div>
-          </Viewport>
+                    )}
+                  </article>
+                )}
+                {entry.kind === 'gallery' &&
+                  (preview ? (
+                    <Gallery item={entry} />
+                  ) : (
+                    <GalleryEditor entry={entry} change={edit} assets={assets} />
+                  ))}
+                {entry.kind === 'app' && (
+                  <>
+                    <a
+                      className="card"
+                      href={/^https?:/.test(entry.url) ? entry.url : undefined}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      {entry.imageUrl && <img src={source(entry.imageUrl)} alt="" />}
+                      {entry.title} ↗
+                    </a>
+                    {!preview && (
+                      <>
+                        <Field
+                          label="Destination"
+                          value={entry.url}
+                          onChange={(url) => edit({ ...entry, url })}
+                        />
+                        <Picture
+                          value={entry.imageUrl}
+                          onChange={(imageUrl) => edit({ ...entry, imageUrl })}
+                          assets={assets}
+                        />
+                        <label>
+                          <input
+                            type="checkbox"
+                            checked={entry.hidden}
+                            onChange={(e) => edit({ ...entry, hidden: e.target.checked })}
+                          />{' '}
+                          Hide from feed
+                        </label>
+                      </>
+                    )}
+                  </>
+                )}
+                {entry.kind === 'video' && (
+                  <>
+                    <ContentBlock block={{ type: 'youtube', id: entry.id }} galleries={[]} />
+                    {preview ? (
+                      <p>{entry.description}</p>
+                    ) : (
+                      <>
+                        <Field
+                          label="YouTube URL or ID"
+                          value={entry.id}
+                          onChange={(v) => {
+                            const p = embed(v)
+                            edit({ ...entry, id: p?.type === 'youtube' ? p.id : v })
+                          }}
+                        />
+                        <Field
+                          label="Description"
+                          long
+                          value={entry.description}
+                          onChange={(description) => edit({ ...entry, description })}
+                        />
+                        <Field
+                          label="Date"
+                          value={entry.date}
+                          onChange={(date) => edit({ ...entry, date })}
+                        />
+                        <Picture
+                          value={entry.banner}
+                          label="Banner"
+                          onChange={(banner) => edit({ ...entry, banner })}
+                          assets={assets}
+                        />
+                      </>
+                    )}
+                  </>
+                )}
+              </div>
+            </Viewport>
+          </div>
         </section>
       </main>
       {panel && !preview && (
-        <div className="shade" onClick={() => setPanel(null)}>
-          <section
-            role="dialog"
-            aria-modal="true"
-            className="dialog"
-            onClick={(e) => e.stopPropagation()}
-          >
+        <dialog
+          ref={dialog}
+          aria-labelledby="dialog-title"
+          className="dialog"
+          onCancel={() => setPanel(null)}
+          onClick={(e) => {
+            if (e.target === dialog.current) setPanel(null)
+          }}
+        >
+          <section>
             <div className="row between">
-              <h2>
+              <h2 id="dialog-title">
                 {
                   {
                     settings: 'Details',
@@ -733,12 +743,27 @@ function Studio({ initial }: { initial: Library }) {
               </>
             )}
           </section>
-        </div>
+        </dialog>
       )}
     </div>
   )
 }
 const root = createRoot(document.getElementById('root')!)
-request<Library>('library')
-  .then((data) => root.render(<Studio initial={data} />))
-  .catch((e) => root.render(<p role="alert">{String(e)}</p>))
+function loadLibrary() {
+  root.render(
+    <p className="boot" role="status">
+      Opening Studio…
+    </p>,
+  )
+  request<Library>('library')
+    .then((data) => root.render(<Studio initial={data} />))
+    .catch((e) =>
+      root.render(
+        <div className="boot" role="alert">
+          <p>{String(e.message)}</p>
+          <button onClick={loadLibrary}>Try again</button>
+        </div>,
+      ),
+    )
+}
+loadLibrary()
