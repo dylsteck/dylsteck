@@ -220,6 +220,41 @@
 .dialog {
   animation: appear 0.22s var(--ease);
 }
+.dialog.drawer {
+  inset: 0 0 0 auto;
+  margin: 0;
+  width: min(400px, 100vw);
+  max-width: 100vw;
+  height: 100dvh;
+  max-height: none;
+  overscroll-behavior: contain;
+  border-radius: 0;
+  border-left: 1px solid var(--line);
+  box-shadow: -8px 0 32px #0001;
+  animation: drawer-in 0.22s var(--ease);
+}
+.dialog.drawer::backdrop {
+  backdrop-filter: none;
+}
+.drawer > section {
+  min-height: 100%;
+  padding: 0 22px calc(22px + env(safe-area-inset-bottom));
+  overflow-wrap: anywhere;
+}
+.drawer .dialog-heading {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--bg);
+  padding: calc(14px + env(safe-area-inset-top)) 0 14px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 18px;
+}
+@keyframes drawer-in {
+  from {
+    transform: translateX(100%);
+  }
+}
 .picker {
   padding: 0;
   inset: 0;

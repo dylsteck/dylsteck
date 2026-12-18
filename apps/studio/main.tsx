@@ -597,14 +597,14 @@ function Studio({ initial }: { initial: Library }) {
         <dialog
           ref={dialog}
           aria-labelledby="dialog-title"
-          className="dialog"
+          className={panel === 'review' ? 'dialog' : 'dialog drawer'}
           onCancel={() => setPanel(null)}
           onClick={(e) => {
             if (e.target === dialog.current) setPanel(null)
           }}
         >
           <section>
-            <div className="row between">
+            <div className="row between dialog-heading">
               <h2 id="dialog-title">
                 {
                   {
