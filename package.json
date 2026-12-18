@@ -20,7 +20,7 @@
     "deploy": "bun run build && wrangler deploy",
     "cf-typegen": "wrangler types",
     "studio:build": "vite build -c studio/vite.config.ts",
-    "studio": "bun run studio:build && bun studio/seed.ts && wrangler dev studio/local.ts --config studio/wrangler.jsonc --local --ip 127.0.0.1 --port 8787 --persist-to .wrangler/state"
+    "studio": "bun run studio:build && bun studio/seed.ts && wrangler dev studio/local.ts --config studio/wrangler.jsonc --local --no-infer-origin-from-routes --ip 127.0.0.1 --port 8787 --persist-to .wrangler/state"
   },
   "dependencies": {
     "@farcaster/miniapp-sdk": "^0.2.3",
