@@ -1,5 +1,5 @@
 import Viewport from './viewport'
-import { LibraryRail } from './library'
+import { EntryPreview, LibraryRail } from './library'
 import React, { useState, useEffect, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
 import { diffLines } from 'diff'
@@ -642,9 +642,10 @@ function Studio({ initial }: { initial: Library }) {
                       onChange={(cover) => edit({ ...entry, cover })}
                       assets={assets}
                     />
-                    {entry.cover && (
-                      <img className="cover" src={source(entry.cover)} alt="Cover preview" />
-                    )}
+                    <div className="social-preview">
+                      <span>Social preview</span>
+                      <EntryPreview entry={entry} published={live} />
+                    </div>
                   </>
                 )}
                 <button onClick={() => download(entry.key, entry)}>

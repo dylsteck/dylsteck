@@ -4,6 +4,7 @@ import { DS_ICON_GREY_SVG } from '@dylsteck/ui/ds-icon-grey'
 import type { Draft, Entry, Library, Part } from '@dylsteck/content/model'
 import { ComponentGrid } from './component-preview'
 import { findComponents } from './components'
+import { studioPostImage } from './post-image'
 import { source } from './editor'
 
 const kinds = {
@@ -16,13 +17,23 @@ type Kind = keyof typeof kinds
 const views = { list: List, grid: LayoutGrid }
 type View = keyof typeof views
 
-function EntryPreview({ entry }: { entry: Exclude<Entry, { kind: 'pattern' }> }) {
+const site = ['localhost', '127.0.0.1'].includes(location.hostname)
+  ? 'http://localhost:3000'
+  : 'https://dylansteck.com'
+
+export function EntryPreview({
+  entry,
+  published,
+}: {
+  entry: Exclude<Entry, { kind: 'pattern' }>
+  published?: Entry
+}) {
   const urls =
     entry.kind === 'gallery'
       ? entry.items.slice(0, 4).map((item) => item.imageUrl)
       : [
           entry.kind === 'post'
-            ? entry.cover || entry.image
+            ? studioPostImage(entry, published, site)
             : entry.kind === 'video'
               ? entry.banner
               : entry.imageUrl,
@@ -35,7 +46,13 @@ function EntryPreview({ entry }: { entry: Exclude<Entry, { kind: 'pattern' }> })
             <span className="post-fallback">
               <img src={logo} alt="" />
               <span>{entry.title || 'Untitled'}</span>
-              <small>Dylan Steck</small>
+              <small>
+                Dylan Steck
+                <br />
+                {entry.publishedAt && Number.isFinite(Date.parse(entry.publishedAt))
+                  ? fullDate.format(new Date(entry.publishedAt))
+                  : ''}
+              </small>
             </span>
           ) : entry.kind === 'app' ? (
             entry.title.slice(0, 1).toUpperCase()
@@ -58,6 +75,7 @@ function EntryPreview({ entry }: { entry: Exclude<Entry, { kind: 'pattern' }> })
   )
 }
 
+const fullDate = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' })
 const shortDate = new Intl.DateTimeFormat('en-US', {
   month: 'short',
   day: 'numeric',
@@ -271,9 +289,8 @@ export function LibraryRail({
             const e = d.entry
             if (e.kind === 'pattern') return null
             const current = e.key === entry.key
-            const draft =
-              JSON.stringify(e) !==
-              JSON.stringify(library.live.entries.find((x) => x.key === e.key))
+            const published = library.live.entries.find((x) => x.key === e.key)
+            const draft = JSON.stringify(e) !== JSON.stringify(published)
             const image =
               e.kind === 'app'
                 ? e.imageUrl
@@ -295,7 +312,7 @@ export function LibraryRail({
                 }}
               >
                 {grid ? (
-                  <EntryPreview entry={e} />
+                  <EntryPreview entry={e} published={published} />
                 ) : (
                   image && (
                     <img

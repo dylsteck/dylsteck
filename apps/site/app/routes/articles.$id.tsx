@@ -2,8 +2,8 @@ import { published } from '../content/published.server'
 import { createFileRoute } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
 import ArticleRedirect from '../components/article-redirect'
-import { postYear } from '@dylsteck/content/document'
-import { appUrl, bannerImg, createMiniAppEmbed } from '../sitemap'
+import { postImages } from '@dylsteck/content/post-image'
+import { appUrl, createMiniAppEmbed } from '../sitemap'
 
 const getArticleMeta = createServerFn({ method: 'GET' })
   .validator((id: string) => id)
@@ -25,14 +25,9 @@ export const Route = createFileRoute('/articles/$id')({
       return { meta: [{ title: 'Not found | Dylan Steck' }] }
     }
     const { id } = params
-    const year = postYear(loaderData.publishedAt)
-    const useLegacyImage = year <= 2023
-    const ogImage = useLegacyImage
-      ? loaderData.cover || bannerImg
-      : `${appUrl}/api/og/blog/${id}`
-    const miniappImage = useLegacyImage
-      ? loaderData.cover || bannerImg
-      : `${appUrl}/api/og/blog/${id}?miniapp=true`
+    const images = postImages(loaderData, id)
+    const ogImage = new URL(images.ogImage, appUrl).href
+    const miniappImage = new URL(images.miniappImage, appUrl).href
     const miniAppEmbed = JSON.stringify(
       createMiniAppEmbed('Read Post', miniappImage, `${appUrl}/blog/${id}`)
     )

@@ -10,6 +10,7 @@
     "./markdown": "./markdown.ts",
     "./media": "./media.ts",
     "./model": "./model.ts",
+    "./post-image": "./post-image.ts",
     "./registry": "./registry.ts",
     "./types": "./types.ts"
   },

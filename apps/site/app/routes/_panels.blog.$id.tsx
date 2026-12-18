@@ -7,7 +7,7 @@ import ArticleOutline from '../components/article-outline'
 import DetailPanelToolbar from '../components/detail-panel-toolbar'
 import { usePanelLayout } from '../components/panel-layout-context'
 import { formatDate } from '@dylsteck/ui/date'
-import { postYear } from '@dylsteck/content/document'
+import { postImages } from '@dylsteck/content/post-image'
 import { extractArticleSections, type ArticleSection } from '@dylsteck/content/headings'
 import { appUrl, bannerImg, createMiniAppEmbed } from '../sitemap'
 
@@ -20,7 +20,6 @@ type BlogData = {
   cover?: string
   blocks: Part[]
   galleries: Collection[]
-  postYear: number
   sections: ArticleSection[]
 }
 
@@ -42,7 +41,6 @@ const getBlogData = createServerFn({ method: 'GET' })
       galleries: catalog.galleries.filter((g) =>
         post.blocks.some((b) => b.type === 'gallery' && b.id === g.key),
       ),
-      postYear: postYear(post.metadata.publishedAt),
       sections: extractArticleSections(post.content),
     }
   })
@@ -59,13 +57,11 @@ export const Route = createFileRoute('/_panels/blog/$id')({
     if (!loaderData) {
       return { meta: [{ title: 'Not found | Dylan Steck' }] }
     }
-    const { title, summary: description, publishedAt, postYear, cover } = loaderData
+    const { title, summary: description, publishedAt } = loaderData
     const id = params.id
-    const useLegacyImage = postYear <= 2023
-    const ogImage = useLegacyImage ? cover || bannerImg : `${appUrl}/api/og/blog/${id}`
-    const miniappImage = useLegacyImage
-      ? cover || bannerImg
-      : `${appUrl}/api/og/blog/${id}?miniapp=true`
+    const images = postImages(loaderData, id)
+    const ogImage = new URL(images.ogImage, appUrl).href
+    const miniappImage = new URL(images.miniappImage, appUrl).href
     const miniAppEmbed = JSON.stringify(
       createMiniAppEmbed('Read Post', miniappImage, `${appUrl}/blog/${id}`),
     )

@@ -1,11 +1,12 @@
+import { defaultBanner } from '@dylsteck/content/post-image'
+
 export const appUrl =
   (import.meta.env?.VITE_PUBLIC_URL as string | undefined) ||
   (typeof process !== 'undefined' ? process.env.VITE_PUBLIC_URL : undefined) ||
   (typeof process !== 'undefined' ? process.env.NEXT_PUBLIC_URL : undefined) ||
   'https://dylansteck.com'
 
-export const bannerImg =
-  'https://res.cloudinary.com/dz3c2rl2o/image/upload/v1704144251/media/dsmetacard.png'
+export const bannerImg = defaultBanner
 
 export const iconImg = 'https://i.imgur.com/DDrGKML.png'
 

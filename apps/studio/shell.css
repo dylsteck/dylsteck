@@ -582,14 +582,33 @@ header button.manage {
   padding: 12%;
   object-fit: contain;
 }
+.entry-preview.post {
+  aspect-ratio: 1200 / 630;
+  container-type: inline-size;
+  background: white;
+  overflow: hidden;
+}
+.entry-preview.post .cover-image {
+  object-fit: contain;
+  background: white;
+}
+.social-preview {
+  font-size: 13px;
+  color: var(--muted);
+}
+.social-preview .entry-preview {
+  margin-top: 6px;
+  border: 1px solid var(--line);
+}
 .entry-preview .post-fallback {
   position: absolute;
   inset: 0;
-  padding: 9%;
-  font-size: 9px;
+  padding: 6.67% 8.33%;
+  font-size: 5.33cqw;
   line-height: 1.15;
   letter-spacing: -0.2px;
-  color: var(--text);
+  color: #000;
+  text-align: left;
 }
 .post-fallback span {
   position: relative;
@@ -598,18 +617,20 @@ header button.manage {
   -webkit-box-orient: vertical;
   white-space: normal;
   overflow-wrap: anywhere;
-  max-width: 80%;
+  max-width: 60%;
 }
 .post-fallback img {
-  right: 2%;
-  top: 5%;
-  height: 90%;
-  width: 54%;
-  opacity: 0.23;
+  right: 5%;
+  top: 0;
+  height: 100%;
+  width: 42%;
+  opacity: 0.45;
 }
 .post-fallback small {
   position: absolute;
   bottom: 12%;
-  font-size: 7px;
+  left: 8.33%;
+  font-size: 2.67cqw;
+  color: #000;
   font-weight: 400;
 }
