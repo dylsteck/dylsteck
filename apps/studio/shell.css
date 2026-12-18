@@ -464,23 +464,31 @@ header button.manage {
     padding: 0 9px;
   }
 }
-.component-hint {
-  margin: 4px 8px 8px;
-  font-size: 12px;
-  color: var(--muted);
+.component-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 10px;
+  padding: 4px 4px 16px;
 }
-.studio .library .component-row {
-  align-items: flex-start;
-  white-space: normal;
+.studio .component-grid button {
+  flex-direction: column;
+  gap: 5px;
+  padding: 0;
+  font-size: 12px;
+  font-weight: 450;
   color: var(--text);
+  background: transparent;
 }
-.component-row svg {
-  flex: none;
-  margin-top: 2px;
+.studio .component-preview {
+  width: 100%;
+  height: auto;
+  border-radius: 9px;
+  background: var(--sub);
   color: var(--muted);
+  stroke-width: 1;
+  transition: background-color 0.16s, color 0.16s;
 }
-.component-row small {
-  display: block;
-  font-size: 12px;
-  margin-top: 2px;
+.component-grid button:is(:enabled:hover, :focus-visible) .component-preview {
+  color: var(--text);
+  background: var(--hover);
 }

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Download, PanelLeft, Plus, Search, X } from 'lucide-react'
 import { DS_ICON_GREY_SVG } from '@dylsteck/ui/ds-icon-grey'
 import type { Draft, Entry, Library, Part } from '@dylsteck/content/model'
+import { ComponentPreview } from './component-preview'
 import { findComponents } from './components'
 import { source } from './editor'
 
@@ -190,27 +191,19 @@ export function LibraryRail({
         )}
         <div className="library" key={catalog ? 'components' : kind} ref={listRef}>
           {catalog && (
-            <>
-              <div className="component-hint">
-                {append
-                  ? 'Select to add to the end of this post.'
-                  : 'Open a post to insert components.'}
-              </div>
-              {matches.map(({ name, description, icon: Icon, block }) => (
+            <div className="component-grid">
+              {matches.map(({ name, description, block }) => (
                 <button
-                  className="component-row"
                   key={name}
+                  title={append ? description : 'Open a post to insert components'}
                   disabled={!append}
                   onClick={() => append?.(block)}
                 >
-                  <Icon />
-                  <span>
-                    {name}
-                    <small>{description}</small>
-                  </span>
+                  <ComponentPreview block={block} />
+                  <span>{name}</span>
                 </button>
               ))}
-            </>
+            </div>
           )}
           {!(catalog ? matches : list).length && (
             <div className="empty">
