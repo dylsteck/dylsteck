@@ -16,7 +16,7 @@ const block = z.discriminatedUnion('type', [
   z.object({ type: z.literal('cast'), url: text }),
   z.object({ type: z.literal('tweet'), id: text }),
   z.object({ type: z.literal('youtube'), id: text }),
-  z.object({ type: z.literal('gallery'), id: text }),
+  z.object({ type: z.literal('gallery'), id: text, layout: z.literal('list').optional() }),
   z.object({
     type: z.literal('comparison'),
     before: text,

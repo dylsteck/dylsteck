@@ -9,7 +9,7 @@ const kinds = {
   app: 'Apps',
   gallery: 'Galleries',
   video: 'Videos',
-  pattern: 'Patterns',
+  pattern: 'Templates',
 }
 type Kind = Entry['kind']
 const shortDate = new Intl.DateTimeFormat('en-US', {
@@ -66,6 +66,7 @@ export function LibraryRail({
   const [name, rename] = useState('')
   const title = useRef<HTMLInputElement>(null)
   const listRef = useRef<HTMLDivElement>(null)
+  const singular = kind === 'pattern' ? 'template' : kind
   const filter = query.trim().toLowerCase()
   const list = library.drafts
     .filter((d) => (filter ? d.entry.title.toLowerCase().includes(filter) : d.entry.kind === kind))
@@ -139,7 +140,7 @@ export function LibraryRail({
             className="new-entry"
             aria-expanded={creating}
             disabled={locked}
-            title={'New ' + kind}
+            title={'New ' + singular}
             onClick={() => {
               setCreating(!creating)
               search('')
@@ -159,8 +160,8 @@ export function LibraryRail({
             <input
               ref={title}
               value={name}
-              placeholder={'New ' + kind + ' name'}
-              aria-label={'New ' + kind + ' name'}
+              placeholder={'New ' + singular + ' name'}
+              aria-label={'New ' + singular + ' name'}
               onChange={(e) => rename(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === 'Escape') setCreating(false)
@@ -177,7 +178,7 @@ export function LibraryRail({
               {filter
                 ? 'No matches'
                 : kind === 'pattern'
-                  ? 'Save a group of blocks or create a pattern with +.'
+                  ? 'Save a group of blocks to reuse in other posts. Use + to create a template.'
                   : 'No ' + kinds[kind].toLowerCase() + ' yet.'}
             </div>
           )}

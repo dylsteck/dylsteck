@@ -3,6 +3,7 @@ import Markdown from 'react-markdown'
 import { slugify } from '@dylsteck/content/headings'
 import type { Part, Collection } from '@dylsteck/content/model'
 import Gallery from './gallery'
+import RecapList from './recap-list'
 import Comparison from './comparison'
 import YouTube from './youtube'
 import Tweet from './tweet'
@@ -62,8 +63,10 @@ export function ContentBlock({ block: b, galleries }: { block: Part; galleries: 
       return <video src={b.url || undefined} controls />
     case 'comparison':
       return <Comparison {...b} />
-    case 'gallery':
-      return <Gallery item={galleries.find((g) => g.key === b.id)} />
+    case 'gallery': {
+      const item = galleries.find((g) => g.key === b.id)
+      return b.layout === 'list' ? <RecapList item={item} /> : <Gallery item={item} />
+    }
     case 'cast':
       return /^https:\/\/(?:www\.)?(?:farcaster\.xyz|warpcast\.com)\//.test(b.url) ? (
         <Cast url={b.url} />

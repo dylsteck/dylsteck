@@ -134,3 +134,7 @@ sudo docker stop dylsteck-run && sudo docker rm dylsteck-run
 - Work on a `cursor/<descriptive-name>-0175` branch off `main`. Don't commit to `main` directly.
 - One commit per logical change. Descriptive messages.
 - Don't commit `node_modules/`, `.output/`, `app/routeTree.gen.ts`, or any other generated / installed artifacts (`.gitignore` already handles these).
+
+## Studio components
+
+For new article components or presentation variants, use [.agents/skills/dylsteck-component/SKILL.md](.agents/skills/dylsteck-component/SKILL.md).

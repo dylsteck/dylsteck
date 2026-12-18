@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
 import { diffLines } from 'diff'
 import {
+  Blocks,
   PanelLeft,
   Ellipsis,
   Eye,
@@ -103,23 +104,24 @@ function Studio({ initial }: { initial: Library }) {
   const [kind, setKind] = useState<Kind>(entry.kind)
   const [narrow, setNarrow] = useState(innerWidth <= 800)
   const [rail, setRail] = useState(!narrow)
-  const [compact, setCompact] = useState(innerWidth <= 540)
+  const workspace = useRef<HTMLElement>(null)
+  const [compact, setCompact] = useState(innerWidth <= 640)
   useEffect(() => {
     const drawer = matchMedia('(max-width:800px)')
-    const tools = matchMedia('(max-width:540px)')
     const onDrawer = () => {
       setNarrow(drawer.matches)
       setRail(!drawer.matches)
     }
-    const onTools = () => {
-      setCompact(tools.matches)
-      setPhone(false)
-    }
+    const tools = new ResizeObserver(([entry]) => {
+      const small = entry.contentRect.width < 640
+      setCompact(small)
+      if (small) setPhone(false)
+    })
+    tools.observe(workspace.current!)
     drawer.addEventListener('change', onDrawer)
-    tools.addEventListener('change', onTools)
     return () => {
       drawer.removeEventListener('change', onDrawer)
-      tools.removeEventListener('change', onTools)
+      tools.disconnect()
     }
   }, [])
   const [panel, setPanel] = useState<'settings' | 'history' | 'review' | 'preview' | null>(null)
@@ -133,6 +135,7 @@ function Studio({ initial }: { initial: Library }) {
   const undo = useRef<Entry[]>([]),
     redo = useRef<Entry[]>([])
   const input = useRef<HTMLInputElement>(null)
+  const addButton = useRef<HTMLButtonElement>(null)
   const canvas = useRef<HTMLElement>(null)
   const previous = useRef<string>('')
   const dialog = useRef<HTMLDialogElement>(null)
@@ -328,7 +331,7 @@ function Studio({ initial }: { initial: Library }) {
         add={(name) => add(create(kind, name))}
         download={() => download('studio-export', lib)}
       />
-      <main inert={narrow && railVisible}>
+      <main ref={workspace} inert={narrow && railVisible}>
         <header>
           {!preview && !rail && (
             <button
@@ -386,6 +389,11 @@ function Studio({ initial }: { initial: Library }) {
                     e.currentTarget.hidePopover()
                 }}
               >
+                {'blocks' in entry && (
+                  <button title="Add component at the end" onClick={() => addButton.current?.click()}>
+                    <Blocks /> Components
+                  </button>
+                )}
                 {undo.current.length > 0 && (
                   <button
                     className="undo"
@@ -484,7 +492,7 @@ function Studio({ initial }: { initial: Library }) {
                 {entry.kind === 'pattern' && !preview && (
                   <p className="date">
                     Use <code>{'{{Title}}'}</code> or another field name in your blocks. Fill in the
-                    fields when you insert this pattern.
+                    fields when you insert a copy of this template.
                   </p>
                 )}
                 {'blocks' in entry && (
@@ -495,6 +503,7 @@ function Studio({ initial }: { initial: Library }) {
                       ))
                     ) : (
                       <Body
+                        addButton={addButton}
                         blocks={entry.blocks}
                         change={(blocks) => edit({ ...entry, blocks })}
                         galleries={galleries}

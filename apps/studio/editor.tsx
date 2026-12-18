@@ -1,3 +1,4 @@
+import { components, componentName } from './components'
 import { slots, instantiate } from './patterns'
 import { useState, useEffect, useRef } from 'react'
 import { BubbleMenu } from '@tiptap/react/menus'
@@ -8,14 +9,6 @@ import Image from '@tiptap/extension-image'
 import {
   Search,
   X,
-  Type,
-  ImageIcon,
-  Images,
-  MessageCircle,
-  AtSign,
-  Play,
-  Film,
-  Columns2,
   Blocks,
   ChevronLeft,
   Bold,
@@ -231,32 +224,6 @@ export function Picture({
 export const source = (url: string) =>
   url.startsWith('/') && !url.startsWith('/media/') ? 'https://dylansteck.com' + url : url
 
-const defaults: Record<string, Part> = {
-  Text: { type: 'markdown', source: '' },
-  Image: { type: 'image', url: '', alt: '' },
-  Gallery: { type: 'gallery', id: '' },
-  Cast: { type: 'cast', url: '' },
-  Tweet: { type: 'tweet', id: '' },
-  YouTube: { type: 'youtube', id: '' },
-  Video: { type: 'clip', url: '' },
-  Comparison: {
-    type: 'comparison',
-    before: '',
-    after: '',
-    beforeLabel: 'Before',
-    afterLabel: 'After',
-  },
-}
-const blockIcons: Record<string, typeof Type> = {
-  Text: Type,
-  Image: ImageIcon,
-  Gallery: Images,
-  Cast: MessageCircle,
-  Tweet: AtSign,
-  YouTube: Play,
-  Video: Film,
-  Comparison: Columns2,
-}
 function BlockPicker({
   patterns,
   insert,
@@ -272,19 +239,24 @@ function BlockPicker({
   const [query, setQuery] = useState('')
   const [index, setIndex] = useState(0)
   const items = [
-    ...Object.entries(defaults).map(([name, block]) => ({
+    ...components.map(({ name, description, icon, block }) => ({
       name,
-      icon: blockIcons[name],
+      description,
+      icon,
       pick: () => insert([block]),
     })),
     ...patterns
       .filter((p) => p.kind === 'pattern')
       .map((p) => ({
         name: p.title,
+        description:
+          'Template · ' + p.blocks.length + (p.blocks.length === 1 ? ' block' : ' blocks'),
         icon: Blocks,
         pick: () => (slots(p.blocks).length ? setPattern(p) : insert(p.blocks)),
       })),
-  ].filter((item) => item.name.toLowerCase().includes(query.toLowerCase().trim()))
+  ].filter((item) =>
+    (item.name + ' ' + item.description).toLowerCase().includes(query.toLowerCase().trim()),
+  )
   useEffect(() => {
     const el = dialog.current!
     el.showModal()
@@ -299,7 +271,7 @@ function BlockPicker({
   return (
     <dialog
       ref={dialog}
-      aria-label="Insert block"
+      aria-label="Component library"
       className="picker"
       onCancel={close}
       onClick={(e) => {
@@ -332,7 +304,7 @@ function BlockPicker({
               className="primary"
               disabled={slots(pattern.blocks).some((name) => !values[name])}
             >
-              Insert pattern
+              Insert template
             </button>
           </form>
         ) : (
@@ -340,8 +312,8 @@ function BlockPicker({
             <div className="search">
               <Search />
               <input
-                aria-label="Find a block or pattern"
-                placeholder="Find a block or pattern"
+                aria-label="Search components and templates"
+                placeholder="Search components and templates"
                 value={query}
                 onChange={(e) => {
                   setQuery(e.target.value)
@@ -366,8 +338,8 @@ function BlockPicker({
               </button>
             </div>
             <div className="choices">
-              {!items.length && <div className="empty">No matching blocks</div>}
-              {items.map(({ name, icon: Icon, pick }, i) => (
+              {!items.length && <div className="empty">No matching components or templates</div>}
+              {items.map(({ name, description, icon: Icon, pick }, i) => (
                 <button
                   key={name + i}
                   className={i === index ? 'current' : ''}
@@ -375,8 +347,10 @@ function BlockPicker({
                   onMouseMove={() => setIndex(i)}
                 >
                   <Icon />
-                  {name}
-                  {Icon === Blocks && <small>Pattern</small>}
+                  <span>
+                    {name}
+                    <small>{description}</small>
+                  </span>
                 </button>
               ))}
             </div>
@@ -426,6 +400,7 @@ function Actions({
 }
 
 type BodyProps = {
+  addButton: React.RefObject<HTMLButtonElement | null>
   blocks: Part[]
   change: (blocks: Part[]) => void
   galleries: Collection[]
@@ -435,6 +410,7 @@ type BodyProps = {
   savePattern: (name: string, blocks: Part[]) => void
 }
 export function Body({
+  addButton,
   blocks,
   change,
   galleries,
@@ -576,7 +552,7 @@ export function Body({
               {selected && (
                 <div className="inspector" onClick={(e) => e.stopPropagation()}>
                   <div className="row between">
-                    <strong>{b.type === 'markdown' ? 'Text' : b.type}</strong>
+                    <strong>{componentName(b)}</strong>
                     <Actions
                       index={i}
                       length={blocks.length}
@@ -613,6 +589,18 @@ export function Body({
                   )}
                   {b.type === 'gallery' && (
                     <>
+                      <label className="field">
+                        Layout
+                        <select
+                          value={b.layout ?? 'grid'}
+                          onChange={(e) =>
+                            patch({ layout: e.target.value === 'list' ? 'list' : undefined })
+                          }
+                        >
+                          <option value="grid">Gallery</option>
+                          <option value="list">Recap list</option>
+                        </select>
+                      </label>
                       <select
                         aria-label="Choose gallery"
                         value={b.id}
@@ -663,8 +651,8 @@ export function Body({
                     <button onClick={() => select(-1)}>Done</button>
                   </div>
                   <details>
-                    <summary>Save pattern</summary>
-                    <Field label="Pattern name" value={name} onChange={setName} />
+                    <summary>Save as template</summary>
+                    <Field label="Template name" value={name} onChange={setName} />
                     <label>
                       Blocks from here{' '}
                       <input
@@ -693,8 +681,8 @@ export function Body({
           </div>
         )
       })}
-      <button className="add" onClick={() => setMenu(blocks.length)}>
-        <Plus /> Add block
+      <button ref={addButton} className="add" onClick={() => setMenu(blocks.length)}>
+        <Plus /> Add component
       </button>
     </div>
   )

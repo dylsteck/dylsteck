@@ -259,7 +259,7 @@
   padding: 0;
   inset: 0;
   margin: auto;
-  width: min(380px, 92vw);
+  width: min(430px, 92vw);
   border: 0;
   color: var(--text);
   background: var(--bg);
@@ -284,11 +284,14 @@
   padding: 16px;
 }
 .choices {
-  max-height: min(50dvh, 390px);
+  max-height: min(65dvh, 560px);
   overflow: auto;
   padding: 6px;
 }
-.choices button {
+.studio .choices button {
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
   width: 100%;
   justify-content: flex-start;
   gap: 12px;
@@ -298,7 +301,9 @@
   color: var(--muted);
 }
 .choices small {
-  margin-left: auto;
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
   color: var(--muted);
 }
 .choices button:hover:not(.current) {
