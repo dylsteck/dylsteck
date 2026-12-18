@@ -1,3 +1,4 @@
+import { ComponentGrid } from './component-preview'
 import { findComponents, componentName } from './components'
 import { useState, useEffect, useRef, useImperativeHandle } from 'react'
 import { BubbleMenu } from '@tiptap/react/menus'
@@ -233,7 +234,7 @@ function BlockPicker({ insert, close }: { insert: (parts: Part[]) => void; close
   }, [])
   useEffect(() => {
     dialog.current?.querySelector('.current')?.scrollIntoView({ block: 'nearest' })
-  }, [index])
+  }, [index, query])
   return (
     <dialog
       ref={dialog}
@@ -261,10 +262,13 @@ function BlockPicker({ insert, close }: { insert: (parts: Part[]) => void; close
                 e.preventDefault()
                 insert([items[index].block])
               }
-              if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-                e.preventDefault()
-                setIndex((index + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length)
-              }
+              const delta = { ArrowDown: 2, ArrowUp: -2, ArrowLeft: -1, ArrowRight: 1 }[e.key]
+              if (!delta || e.altKey || e.metaKey || e.ctrlKey || e.shiftKey) return
+              const input = e.currentTarget
+              if (delta === -1 && input.selectionStart !== 0) return
+              if (delta === 1 && input.selectionEnd !== query.length) return
+              e.preventDefault()
+              setIndex(Math.max(0, Math.min(items.length - 1, index + delta)))
             }}
           />
           <button title="Close" onClick={close}>
@@ -273,20 +277,12 @@ function BlockPicker({ insert, close }: { insert: (parts: Part[]) => void; close
         </div>
         <div className="choices">
           {!items.length && <div className="empty">No matching components</div>}
-          {items.map(({ name, description, icon: Icon, block }, i) => (
-            <button
-              key={name + i}
-              className={i === index ? 'current' : ''}
-              onClick={() => insert([block])}
-              onMouseMove={() => setIndex(i)}
-            >
-              <Icon />
-              <span>
-                {name}
-                <small>{description}</small>
-              </span>
-            </button>
-          ))}
+          <ComponentGrid
+            items={items}
+            current={index}
+            highlight={setIndex}
+            select={(block) => insert([block])}
+          />
         </div>
       </div>
     </dialog>

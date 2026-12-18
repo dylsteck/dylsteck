@@ -1,3 +1,4 @@
+import type { Component } from './components'
 import type { Part } from '@dylsteck/content/model'
 
 // Illustrate the layout without loading remote posts, images or video players.
@@ -129,5 +130,35 @@ export function ComponentPreview({ block }: { block: Part }) {
     <svg className="component-preview" aria-hidden="true" viewBox="0 0 120 72" fill="currentColor">
       <Illustration block={block} />
     </svg>
+  )
+}
+
+export function ComponentGrid({
+  items,
+  select,
+  current,
+  highlight,
+}: {
+  items: Component[]
+  select?: (block: Part) => void
+  current?: number
+  highlight?: (index: number) => void
+}) {
+  return (
+    <div className="component-grid">
+      {items.map(({ name, description, block }, index) => (
+        <button
+          key={name}
+          title={select ? description : 'Open a post to insert components'}
+          className={current === index ? 'current' : undefined}
+          disabled={!select}
+          onMouseMove={() => highlight?.(index)}
+          onClick={() => select?.(block)}
+        >
+          <ComponentPreview block={block} />
+          <span>{name}</span>
+        </button>
+      ))}
+    </div>
   )
 }

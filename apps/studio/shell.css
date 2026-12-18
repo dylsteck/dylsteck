@@ -492,3 +492,124 @@ header button.manage {
   color: var(--text);
   background: var(--hover);
 }
+.layout-toggle {
+  display: flex;
+  border-radius: 8px;
+  padding: 2px;
+  background: var(--sub);
+}
+.studio .layout-toggle button {
+  padding: 6px 8px;
+  border-radius: 6px;
+}
+.studio .layout-toggle button[aria-pressed='true'] {
+  color: var(--text);
+  background: var(--bg);
+  box-shadow: 0 1px 3px #0002;
+}
+.entry-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  gap: 5px;
+  padding: 3px;
+}
+.studio .entry-grid button {
+  position: relative;
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 0;
+  gap: 4px;
+  padding: 6px;
+  color: var(--text);
+}
+.entry-grid .entry-title {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-weight: 500;
+  line-height: 1.3;
+  font-size: 12px;
+}
+.entry-grid small {
+  margin: 0;
+  line-height: 1.2;
+}
+.entry-grid i {
+  position: absolute;
+  top: 11px;
+  right: 11px;
+  box-shadow: 0 0 0 2px var(--bg);
+}
+.entry-preview {
+  display: grid;
+  aspect-ratio: 5 / 3;
+  background: var(--sub);
+  border-radius: 7px;
+  margin-bottom: 3px;
+}
+.entry-preview.gallery {
+  grid-template: repeat(2, 1fr) / repeat(2, 1fr);
+  gap: 2px;
+}
+.entry-preview > span {
+  display: grid;
+  place-items: center;
+  position: relative;
+  color: var(--muted);
+  font-size: 24px;
+  font-weight: 600;
+}
+.entry-preview > span:only-child {
+  grid-area: 1 / 1 / -1 / -1;
+}
+.entry-preview img {
+  position: absolute;
+  width: 32%;
+  height: 50%;
+  object-fit: contain;
+  border-radius: 0;
+}
+.entry-preview .cover-image {
+  background: var(--sub);
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.entry-preview.app .cover-image {
+  padding: 12%;
+  object-fit: contain;
+}
+.entry-preview .post-fallback {
+  position: absolute;
+  inset: 0;
+  padding: 9%;
+  font-size: 9px;
+  line-height: 1.15;
+  letter-spacing: -0.2px;
+  color: var(--text);
+}
+.post-fallback span {
+  position: relative;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  max-width: 80%;
+}
+.post-fallback img {
+  right: 2%;
+  top: 5%;
+  height: 90%;
+  width: 54%;
+  opacity: 0.23;
+}
+.post-fallback small {
+  position: absolute;
+  bottom: 12%;
+  font-size: 7px;
+  font-weight: 400;
+}

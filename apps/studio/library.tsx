@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { Download, PanelLeft, Plus, Search, X } from 'lucide-react'
+import { Download, List, LayoutGrid, PanelLeft, Plus, Search, X } from 'lucide-react'
 import { DS_ICON_GREY_SVG } from '@dylsteck/ui/ds-icon-grey'
 import type { Draft, Entry, Library, Part } from '@dylsteck/content/model'
-import { ComponentPreview } from './component-preview'
+import { ComponentGrid } from './component-preview'
 import { findComponents } from './components'
 import { source } from './editor'
 
@@ -13,6 +13,51 @@ const kinds = {
   video: 'Videos',
 }
 type Kind = keyof typeof kinds
+const views = { list: List, grid: LayoutGrid }
+type View = keyof typeof views
+
+function EntryPreview({ entry }: { entry: Exclude<Entry, { kind: 'pattern' }> }) {
+  const urls =
+    entry.kind === 'gallery'
+      ? entry.items.slice(0, 4).map((item) => item.imageUrl)
+      : [
+          entry.kind === 'post'
+            ? entry.cover || entry.image
+            : entry.kind === 'video'
+              ? entry.banner
+              : entry.imageUrl,
+        ]
+  return (
+    <span aria-hidden="true" className={'entry-preview ' + entry.kind}>
+      {(urls.length ? urls : ['']).map((url, index) => (
+        <span key={index}>
+          {entry.kind === 'post' ? (
+            <span className="post-fallback">
+              <img src={logo} alt="" />
+              <span>{entry.title || 'Untitled'}</span>
+              <small>Dylan Steck</small>
+            </span>
+          ) : entry.kind === 'app' ? (
+            entry.title.slice(0, 1).toUpperCase()
+          ) : (
+            <img src={logo} alt="" />
+          )}
+          {url && (
+            <img
+              key={url}
+              className="cover-image"
+              src={source(url)}
+              loading="lazy"
+              alt=""
+              onError={(e) => (e.currentTarget.hidden = true)}
+            />
+          )}
+        </span>
+      ))}
+    </span>
+  )
+}
+
 const shortDate = new Intl.DateTimeFormat('en-US', {
   month: 'short',
   day: 'numeric',
@@ -68,6 +113,28 @@ export function LibraryRail({
   const title = useRef<HTMLInputElement>(null)
   const listRef = useRef<HTMLDivElement>(null)
   const [catalog, showCatalog] = useState(false)
+  const [layouts, setLayouts] = useState(() => {
+    const saved: Partial<Record<Kind, View>> = {}
+    try {
+      for (const key of Object.keys(kinds) as Kind[]) {
+        if (localStorage.getItem('studio.layout.' + key) === 'grid') saved[key] = 'grid'
+      }
+    } catch {
+      /* Storage may be disabled. */
+    }
+    return saved
+  })
+  const view = layouts[kind] ?? 'list'
+  const grid = !catalog && view === 'grid'
+  function changeView(next: View) {
+    setLayouts((prev) => ({ ...prev, [kind]: next }))
+    try {
+      localStorage.setItem('studio.layout.' + kind, next)
+    } catch {
+      /* Keep the session preference. */
+    }
+    listRef.current?.scrollTo(0, 0)
+  }
   const matches = findComponents(query)
   const filter = query.trim().toLowerCase()
   const list = library.drafts
@@ -189,22 +256,12 @@ export function LibraryRail({
             </button>
           </form>
         )}
-        <div className="library" key={catalog ? 'components' : kind} ref={listRef}>
-          {catalog && (
-            <div className="component-grid">
-              {matches.map(({ name, description, block }) => (
-                <button
-                  key={name}
-                  title={append ? description : 'Open a post to insert components'}
-                  disabled={!append}
-                  onClick={() => append?.(block)}
-                >
-                  <ComponentPreview block={block} />
-                  <span>{name}</span>
-                </button>
-              ))}
-            </div>
-          )}
+        <div
+          className={grid && list.length ? 'library entry-grid' : 'library'}
+          key={catalog ? 'components' : kind}
+          ref={listRef}
+        >
+          {catalog && <ComponentGrid items={matches} select={append} />}
           {!(catalog ? matches : list).length && (
             <div className="empty">
               {filter ? 'No matches' : 'No ' + kinds[kind].toLowerCase() + ' yet.'}
@@ -237,15 +294,19 @@ export function LibraryRail({
                   search('')
                 }}
               >
-                {image && (
-                  <img
-                    alt=""
-                    src={source(image)}
-                    loading="lazy"
-                    onError={(e) => (e.currentTarget.hidden = true)}
-                  />
+                {grid ? (
+                  <EntryPreview entry={e} />
+                ) : (
+                  image && (
+                    <img
+                      alt=""
+                      src={source(image)}
+                      loading="lazy"
+                      onError={(e) => (e.currentTarget.hidden = true)}
+                    />
+                  )
                 )}
-                <span>{e.title || 'Untitled'}</span>
+                <span className="entry-title">{e.title || 'Untitled'}</span>
                 {draft && <i title="Unpublished changes" />}
                 <small>{filter ? kinds[e.kind] : detail(e)}</small>
               </button>
@@ -253,6 +314,25 @@ export function LibraryRail({
           })}
         </div>
         <footer>
+          {!catalog && (
+            <div className="layout-toggle" role="group" aria-label="Library layout">
+              {(Object.keys(views) as View[]).map((mode) => {
+                const Icon = views[mode]
+                const label = mode === 'grid' ? 'Grid view' : 'List view'
+                return (
+                  <button
+                    key={mode}
+                    aria-label={label}
+                    title={label}
+                    aria-pressed={view === mode}
+                    onClick={() => changeView(mode)}
+                  >
+                    <Icon />
+                  </button>
+                )
+              })}
+            </div>
+          )}
           <span>
             {catalog ? matches.length : list.length}{' '}
             {filter ? 'results' : catalog ? 'components' : kinds[kind].toLowerCase()}
