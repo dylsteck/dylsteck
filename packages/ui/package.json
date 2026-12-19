@@ -1,0 +1,25 @@
+{
+  "name": "@dylsteck/ui",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./content": "./content.tsx",
+    "./gallery": "./gallery/index.tsx",
+    "./date": "./date.ts",
+    "./ds-icon-grey": "./ds-icon-grey.tsx",
+    "./global.css": "./global.css"
+  },
+  "dependencies": {
+    "@dylsteck/content": "workspace:*",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "react-farcaster-embed": "^1.11.0",
+    "react-markdown": "^10.1.0",
+    "react-tweet": "^3.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.7",
+    "@types/react-dom": "19.2.3",
+    "tailwindcss": "4.3.5"
+  }
+}

@@ -1,7 +1,7 @@
 # See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
 
 # dependencies
-/node_modules
+node_modules/
 /.pnp
 .pnp.js
 .yarn/install-state.gz
@@ -14,9 +14,9 @@
 /out/
 
 # vite / tanstack start
-/.output/
-/.tanstack/
-/dist/
+.output/
+.tanstack/
+dist/
 
 # production
 /build
@@ -40,8 +40,12 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# bun 
-bun.lock
+# generated data
+output/
+.exports/
+.backups/
+.content/
+package-lock.json
 
 # cloudflare
 .wrangler
@@ -52,4 +56,5 @@ worker-configuration.d.ts
 .obsidian
 
 # tanstack router generated
-app/routeTree.gen.ts
+apps/site/app/routeTree.gen.ts
+/dist-studio/

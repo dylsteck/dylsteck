@@ -1,58 +1,47 @@
 {
   "name": "dylsteck",
-  "author": "dylsteck",
   "private": true,
   "type": "module",
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/dylsteck/dylsteck"
-  },
-  "imports": {
-    "#/*": "./app/*"
+  "packageManager": "bun@1.3.9",
+  "engines": {
+    "node": ">=22.13"
   },
   "scripts": {
-    "dev": "vite dev --port 3000",
-    "build": "vite build",
-    "build:node": "DEPLOY_TARGET=node vite build",
-    "start": "node .output/server/index.mjs",
-    "preview": "vite preview",
-    "deploy": "bun run build && wrangler deploy",
-    "cf-typegen": "wrangler types"
-  },
-  "dependencies": {
-    "@farcaster/miniapp-sdk": "^0.2.3",
-    "@react-three/drei": "^10.7.9",
-    "@react-three/fiber": "^9.8.2",
-    "@tailwindcss/vite": "^4.3.5",
-    "@tanstack/react-query": "^5.90.10",
-    "@tanstack/react-router": "^1.170.46",
-    "@tanstack/react-router-devtools": "^1.167.3",
-    "@tanstack/react-start": "^1.169.5",
-    "@tanstack/router-plugin": "^1.169.0",
-    "cf-workers-og": "^3.0.1",
-    "next-mdx-remote": "^5.0.0",
-    "nitro": "npm:nitro-nightly@latest",
-    "react": "19.2.3",
-    "react-dom": "19.2.3",
-    "react-farcaster-embed": "^1.11.0",
-    "react-tweet": "^3.3.1",
-    "sugar-high": "^0.9.5",
-    "swr": "^2.5.1",
-    "tailwindcss": "4.3.5",
-    "three": "^0.182.0"
+    "dev": "bun run --cwd apps/studio seed && bun run --cwd apps/site dev",
+    "studio": "bun run --cwd apps/studio dev",
+    "studio:build": "bun run --cwd apps/studio build",
+    "studio:deploy": "bun run --cwd apps/studio deploy",
+    "build": "bun run --cwd apps/site build",
+    "build:node": "bun run --cwd apps/site build:node",
+    "preview": "bun run --cwd apps/site preview",
+    "start": "bun run --cwd apps/site start",
+    "deploy": "bun run --cwd apps/site deploy",
+    "cf-typegen": "bun run --cwd apps/site cf-typegen",
+    "test": "vitest run apps",
+    "check:site": "node --import=tsx scripts/check-site.mjs",
+    "check:content": "bun run --cwd apps/studio archive check",
+    "typecheck": "tsc --noEmit",
+    "export:static": "VITE_STATIC_EXPORT=1 bun run build:node && node --import=tsx scripts/export-static.mjs",
+    "export:content": "bun run --cwd apps/studio archive export",
+    "backup": "bun run --cwd apps/studio archive backup",
+    "restore:local": "bun run --cwd apps/studio archive restore",
+    "content:pull": "bun run --cwd apps/studio archive pull"
   },
   "devDependencies": {
-    "@cloudflare/vite-plugin": "^1.67.0",
+    "@cloudflare/workers-types": "^5.20261216.1",
     "@types/node": "24.10.1",
     "@types/react": "19.2.7",
     "@types/react-dom": "19.2.3",
-    "@types/three": "^0.182.0",
-    "@vitejs/plugin-react": "^6.2.1",
     "typescript": "5.9.3",
     "vite": "^8.3.6",
-    "wrangler": "^4.158.0"
+    "vitest": "^4.1.0",
+    "sharp": "0.35.5",
+    "tsx": "^4.21.0"
   },
-  "packageManager": "bun@1.3.3",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
   "overrides": {
     "fflate": "0.8.3",
     "js-yaml": "4.3.2",
@@ -60,5 +49,10 @@
     "sharp": "0.35.5",
     "undici": "7.30.1",
     "yaml": "2.9.1"
-  }
+  },
+  "trustedDependencies": [
+    "esbuild",
+    "sharp",
+    "workerd"
+  ]
 }

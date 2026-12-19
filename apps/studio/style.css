@@ -1,0 +1,450 @@
+@import './shell.css';
+.piece {
+  position: relative;
+  display: flow-root;
+  margin: 4px -8px;
+  padding: 0 8px;
+  border-radius: 5px;
+}
+.piece.selected:not(:has(.rich)) {
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.tiptap {
+  outline: none;
+  min-height: 30px;
+}
+.tiptap p:only-child:empty:before,
+.tiptap p:only-child:has(> br:only-child):before {
+  content: 'Write something, or type /';
+  pointer-events: none;
+  color: var(--muted);
+  float: left;
+  height: 0;
+}
+.gutter {
+  position: absolute;
+  right: 100%;
+  top: 13px;
+  display: flex;
+  opacity: 0;
+  color: var(--muted);
+}
+.gutter button {
+  padding: 5px 2px;
+}
+.piece:is(:hover, :focus-within, .selected) .gutter {
+  opacity: 1;
+}
+.graphic > * {
+  pointer-events: none;
+}
+.graphic {
+  cursor: pointer;
+  outline: 0;
+  min-height: 50px;
+}
+.field {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 13px 0;
+  display: block;
+}
+.field input,
+.field textarea,
+.studio select {
+  display: block;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  color: var(--text);
+  font-size: 14px;
+  border-radius: 6px;
+  margin-top: 5px;
+  background: var(--bg);
+}
+.field input:focus,
+.field textarea:focus,
+.search:focus-within {
+  outline: 1px solid var(--accent);
+}
+.picture {
+  margin: 6px 0 14px;
+}
+.picture .field {
+  margin-bottom: 2px;
+}
+.tiles,
+.media {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 24px 0;
+}
+.tiles button,
+.media button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  padding: 5px;
+}
+.tiles img,
+.tiles span,
+.media img,
+.cover,
+.card img {
+  width: 100%;
+  aspect-ratio: 16/10;
+  object-fit: cover;
+  border-radius: 6px;
+  background: var(--hover);
+}
+.tiles .current {
+  outline: 1px solid var(--accent);
+}
+.gallery-properties {
+  position: fixed;
+  right: 18px;
+  top: 70px;
+  width: min(335px, 94vw);
+  padding: 18px;
+  max-height: 80vh;
+  overflow: auto;
+  box-shadow: 0 12px 60px #0002;
+}
+.card {
+  display: block;
+  max-width: 330px;
+  margin: 30px auto;
+}
+.card img {
+  object-fit: contain;
+  margin-bottom: 8px;
+}
+.dialog {
+  inset: 0;
+  margin: auto;
+  border: 0;
+  padding: 0;
+  width: min(510px, calc(100vw - 32px));
+  max-height: 86dvh;
+  overflow: auto;
+  background: var(--bg);
+  color: var(--text);
+  border-radius: 14px;
+  box-shadow: 0 20px 80px #0002;
+}
+.dialog > section {
+  padding: 22px;
+}
+.dialog > section > button {
+  display: flex;
+  justify-content: flex-start;
+  text-align: left;
+  width: 100%;
+}
+.dialog h2 {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.6px;
+}
+.dialog h3 {
+  font-weight: 550;
+  margin: 18px 0 6px;
+}
+.dialog p,
+.changes {
+  margin: 16px 0;
+}
+.dialog button {
+  white-space: normal;
+}
+.changes {
+  overflow: auto;
+  max-height: 48vh;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+.changes > div,
+.warning {
+  padding: 8px 12px;
+}
+.added {
+  background: #349c3820;
+}
+.removed,
+.warning {
+  background: #ef604722;
+}
+
+.inspector,
+.gallery-properties,
+.tools {
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font-size: 13px;
+  box-shadow:
+    0 2px 6px #00000008,
+    0 12px 30px #00000008;
+}
+.tools {
+  display: flex;
+  padding: 3px;
+}
+.tools button {
+  padding: 7px;
+}
+.inspector {
+  animation: appear 0.16s ease-out;
+}
+.graphic:focus-visible {
+  outline: 1px solid var(--muted);
+}
+.graphic:hover {
+  opacity: 0.93;
+}
+.gallery-properties {
+  animation: appear 0.2s ease-out;
+}
+
+.dialog {
+  animation: appear 0.22s var(--ease);
+}
+.dialog.drawer {
+  inset: 0 0 0 auto;
+  margin: 0;
+  width: min(400px, 100vw);
+  max-width: 100vw;
+  height: 100dvh;
+  max-height: none;
+  overscroll-behavior: contain;
+  border-radius: 0;
+  border-left: 1px solid var(--line);
+  box-shadow: -8px 0 32px #0001;
+  animation: drawer-in 0.22s var(--ease);
+}
+.dialog.drawer::backdrop {
+  backdrop-filter: none;
+}
+.drawer > section {
+  min-height: 100%;
+  padding: 0 22px calc(22px + env(safe-area-inset-bottom));
+  overflow-wrap: anywhere;
+}
+.drawer .dialog-heading {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--bg);
+  padding: calc(14px + env(safe-area-inset-top)) 0 14px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 18px;
+}
+@keyframes drawer-in {
+  from {
+    transform: translateX(100%);
+  }
+}
+.picker {
+  padding: 0;
+  inset: 0;
+  margin: auto;
+  width: min(328px, 92vw);
+  border: 0;
+  color: var(--text);
+  background: var(--bg);
+  border-radius: 15px;
+  box-shadow: 0 18px 80px #0002;
+  animation: appear 0.2s var(--ease);
+}
+.dialog::backdrop,
+.picker::backdrop {
+  background: #0002;
+  backdrop-filter: blur(3px);
+  animation: fade 0.16s ease-out;
+}
+.picker .search {
+  padding: 10px 14px;
+  background: none;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  outline: none;
+}
+.choices {
+  max-height: min(82dvh, 660px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.choices .component-grid {
+  padding: 12px;
+  row-gap: 10px;
+}
+.choices .current .component-preview {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.paper .prose > div:first-child {
+  margin: 0 !important;
+}
+.paper .prose li p {
+  margin: 0;
+}
+.paper .prose p {
+  line-height: 1.64;
+}
+.device {
+  display: block;
+  width: min(390px, 100%);
+  height: 100%;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  margin: auto;
+  animation: appear 0.24s var(--ease);
+}
+@media (max-width: 800px) {
+  .tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .gallery-properties {
+    inset: auto 0 0;
+    width: 100%;
+    max-height: 60dvh;
+  }
+  .tools button {
+    padding: 6px;
+  }
+  .dialog {
+    min-width: 0;
+  }
+  .gutter {
+    opacity: 0.55;
+  }
+}
+
+.boot {
+  display: grid;
+  min-height: 100dvh;
+  place-content: center;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--muted);
+  text-align: center;
+}
+.boot button {
+  cursor: pointer;
+  text-decoration: underline;
+}
+.title:focus-visible,
+.tiptap:focus-visible {
+  outline: none;
+  box-shadow: -2px 0 var(--line);
+}
+.gutter,
+.graphic {
+  transition: opacity 0.16s;
+}
+.studio .gutter button {
+  padding: 5px 2px;
+}
+.studio .tools button {
+  padding: 7px;
+}
+@media (max-width: 540px) {
+  header .status {
+    white-space: nowrap;
+  }
+  header .previous {
+    display: none;
+  }
+  header button.primary {
+    max-width: 90px;
+    white-space: normal;
+    line-height: 15px;
+  }
+  .preview .paper {
+    padding-inline: 20px;
+  }
+}
+@media (pointer: coarse), (max-width: 540px) {
+  .studio button,
+  .upload {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .studio .rail-actions .search,
+  .inline-form {
+    height: 44px;
+  }
+  .studio nav {
+    overflow: auto;
+  }
+  .studio .tools {
+    max-width: calc(100vw - 28px);
+    overflow: auto;
+  }
+  .studio .gutter {
+    flex-direction: column;
+    right: calc(100% - 6px);
+    top: 0;
+  }
+  .studio .piece {
+    min-height: 88px;
+  }
+  .studio .new-entry {
+    padding: 8px;
+  }
+  .studio header {
+    gap: 0;
+  }
+  .studio .mode {
+    margin: 0;
+  }
+  .studio .detail-panel-toggle {
+    height: 44px;
+  }
+  .field input,
+  .field textarea,
+  .studio select,
+  .search input,
+  .inline-form input {
+    font-size: 16px;
+  }
+}
+
+.editing-actions:not([popover]) {
+  display: flex;
+  gap: 2px;
+}
+.editing-actions[popover] {
+  position: fixed;
+  inset: 58px 88px auto auto;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--text);
+  box-shadow: 0 10px 36px #0002;
+  border-radius: 12px;
+  padding: 5px;
+  width: 155px;
+  animation: appear 0.17s var(--ease);
+}
+.editing-actions[popover] button {
+  width: 100%;
+  justify-content: flex-start;
+  padding-inline: 12px !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .studio *,
+  .studio *::before,
+  .studio *::after,
+  .dialog::backdrop,
+  .picker::backdrop {
+    transition: none !important;
+    animation: none !important;
+  }
+}

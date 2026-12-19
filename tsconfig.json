@@ -1,11 +1,28 @@
 {
-  "include": ["app/**/*.ts", "app/**/*.tsx"],
+  "include": [
+    "apps/site/app",
+    "apps/site/tests",
+    "apps/site/vite.config.ts",
+    "apps/studio/tests",
+    "apps/studio/*.ts",
+    "apps/studio/*.tsx",
+    "packages/content/*.ts",
+    "packages/ui/**/*.tsx"
+  ],
   "compilerOptions": {
     "target": "ES2022",
     "jsx": "react-jsx",
     "module": "ESNext",
-    "lib": ["ES2022", "DOM", "DOM.Iterable"],
-    "types": ["vite/client"],
+    "lib": [
+      "ES2022",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "types": [
+      "vite/client",
+      "node",
+      "@cloudflare/workers-types"
+    ],
     "moduleResolution": "bundler",
     "allowImportingTsExtensions": true,
     "noEmit": true,
@@ -18,8 +35,12 @@
     "forceConsistentCasingInFileNames": true,
     "baseUrl": ".",
     "paths": {
-      "app/*": ["./app/*"],
-      "#/*": ["./app/*"]
+      "app/*": [
+        "./apps/site/app/*"
+      ],
+      "#/*": [
+        "./apps/site/app/*"
+      ]
     }
   }
 }
