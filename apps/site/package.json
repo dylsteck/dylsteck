@@ -11,7 +11,7 @@
     "build:node": "DEPLOY_TARGET=node NODE_OPTIONS=--import=tsx vite build && node scripts/copy-og-wasm.mjs",
     "start": "node .output/server/index.mjs",
     "preview": "vite preview",
-    "deploy": "pnpm build && wrangler deploy",
+    "deploy": "bun run build && wrangler deploy",
     "cf-typegen": "wrangler types"
   },
   "dependencies": {
@@ -19,6 +19,9 @@
     "@dylsteck/ui": "workspace:*",
     "@farcaster/miniapp-core": "0.5.1",
     "@farcaster/miniapp-sdk": "^0.2.3",
+    "@fontsource-variable/geist": "^5.2.5",
+    "@fontsource-variable/geist-mono": "^5.2.5",
+    "@fontsource/inter": "^5.3.2",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
     "@tanstack/react-router": "^1.170.46",
@@ -28,7 +31,7 @@
     "react": "19.2.3",
     "react-dom": "19.2.3",
     "react-farcaster-embed": "^1.11.0",
-    "swr": "^2.5.1",
+    "react-markdown": "^10.1.0",
     "three": "^0.182.0"
   },
   "devDependencies": {

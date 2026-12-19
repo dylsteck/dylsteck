@@ -40,8 +40,11 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# legacy lockfiles
-bun.lock
+# generated data
+output/
+.exports/
+.backups/
+.content/
 package-lock.json
 
 # cloudflare

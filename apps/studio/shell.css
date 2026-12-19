@@ -1,3 +1,4 @@
+@import '@fontsource-variable/geist';
 :root {
   --bg: #fff;
   --sub: #f7f7f7;
@@ -25,7 +26,7 @@ body {
   background: var(--bg);
   color: var(--text);
   font:
-    14px/1.5 Geist,
+    14px/1.5 'Geist Variable',
     sans-serif;
 }
 .studio {
@@ -215,7 +216,7 @@ nav button[aria-pressed='true']:after {
 }
 .search kbd {
   font:
-    11px Geist,
+    11px 'Geist Variable',
     sans-serif;
 }
 .studio .new-entry {
@@ -347,7 +348,7 @@ header button.manage {
 .paper {
   margin: auto;
   max-width: 736px;
-  padding: 48px 54px 35vh;
+  padding: clamp(26px, 6vh, 72px) 54px 35vh;
   position: relative;
   font-size: 16px;
   line-height: 1.5;
@@ -359,7 +360,7 @@ header button.manage {
 .paper > h1,
 .title {
   font:
-    600 24px/1.22 Geist,
+    600 28px/1.22 'Geist Variable',
     sans-serif;
   letter-spacing: -1.15px;
   width: 100%;
@@ -369,7 +370,7 @@ header button.manage {
   display: block;
 }
 .date {
-  margin: 8px 0 18px;
+  margin: 8px 0 28px;
   font-size: 14px;
   color: var(--muted);
 }
@@ -486,7 +487,9 @@ header button.manage {
   background: var(--sub);
   color: var(--muted);
   stroke-width: 1;
-  transition: background-color 0.16s, color 0.16s;
+  transition:
+    background-color 0.16s,
+    color 0.16s;
 }
 .component-grid button:is(:enabled:hover, :focus-visible) .component-preview {
   color: var(--text);
@@ -633,4 +636,78 @@ header button.manage {
   font-size: 2.67cqw;
   color: #000;
   font-weight: 400;
+}
+
+.brand .profile-link {
+  margin-left: auto;
+  color: var(--muted);
+}
+.brand .profile-link + .close {
+  margin-left: 0;
+}
+.profile-fields {
+  display: grid;
+  gap: 20px;
+  margin-top: 28px;
+}
+.profile-fields .field {
+  margin: 0;
+}
+.profile-fields .row {
+  gap: 10px;
+  align-items: end;
+  flex-wrap: wrap;
+}
+.profile-fields .row label {
+  flex: 1 1 145px;
+  min-width: 0;
+}
+.profile-fields textarea {
+  field-sizing: content;
+  min-height: 6em;
+}
+.profile-fields a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (min-width: 801px) {
+  .studio {
+    padding: 0;
+    gap: 0;
+    background: var(--bg);
+  }
+  .studio main,
+  .studio aside {
+    border: 0;
+    border-radius: 0;
+  }
+  .studio aside {
+    border-right: 1px solid var(--line);
+  }
+  .library-open .rail {
+    width: var(--rail);
+  }
+  .studio header {
+    padding-inline: 24px;
+  }
+  .studio .brand,
+  .studio header {
+    height: 64px;
+  }
+  .library button {
+    transition: background-color 0.16s var(--ease);
+  }
+}
+.studio .entry-preview.post {
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.studio .entry-grid .entry-title {
+  line-height: 1.35;
+}
+@media (pointer: coarse) {
+  .studio header button,
+  .studio .brand button,
+  .studio nav button {
+    min-height: 44px;
+  }
 }

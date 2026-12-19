@@ -1,11 +1,11 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { published } from '../content/published.server'
+import { getIndex } from '../content/published.server'
 import { publishedBucket } from '../content/storage'
 export const Route = createFileRoute('/media/$file')({
   server: {
     handlers: {
       GET: async ({ params }) => {
-        const { release } = await published()
+        const release = await getIndex()
         if (!release.media.includes(params.file)) return new Response(null, { status: 404 })
         const obj = await publishedBucket()?.get('media/' + params.file)
         if (!obj) return new Response(null, { status: 404 })

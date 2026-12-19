@@ -1,3 +1,4 @@
+import { loadFeed } from '../content/feed'
 import { Suspense } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import FeedMasonry from '../feed/feed-masonry'
@@ -11,6 +12,7 @@ type FeedSearch = {
 }
 
 export const Route = createFileRoute('/feed')({
+  loader: () => loadFeed(),
   validateSearch: (search: Record<string, unknown>): FeedSearch => {
     const filter = typeof search.filter === 'string' ? search.filter : undefined
     const viewRaw = typeof search.view === 'string' ? search.view : undefined
@@ -51,7 +53,7 @@ function FeedPage() {
           </div>
         }
       >
-        <FeedMasonry />
+        <FeedMasonry items={Route.useLoaderData()} />
       </Suspense>
     </div>
   )

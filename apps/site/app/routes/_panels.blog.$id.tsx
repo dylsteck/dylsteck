@@ -1,6 +1,6 @@
 import { ContentBlock } from '@dylsteck/ui/content'
 import type { Part, Collection } from '@dylsteck/content/model'
-import { published } from '../content/published.server'
+import { getArticle } from '../content/published.server'
 import { createFileRoute, notFound } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
 import ArticleOutline from '../components/article-outline'
@@ -26,8 +26,7 @@ type BlogData = {
 const getBlogData = createServerFn({ method: 'GET' })
   .validator((id: string) => id)
   .handler(async ({ data: id }): Promise<BlogData | null> => {
-    const catalog = await published()
-    const post = catalog.find(id)
+    const post = await getArticle(id)
     if (!post) return null
 
     return {
@@ -38,9 +37,7 @@ const getBlogData = createServerFn({ method: 'GET' })
       image: post.metadata.image,
       cover: post.metadata.cover ? new URL(post.metadata.cover, appUrl).href : undefined,
       blocks: post.blocks,
-      galleries: catalog.galleries.filter((g) =>
-        post.blocks.some((b) => b.type === 'gallery' && b.id === g.key),
-      ),
+      galleries: post.galleries,
       sections: extractArticleSections(post.content),
     }
   })
@@ -60,6 +57,10 @@ export const Route = createFileRoute('/_panels/blog/$id')({
     const { title, summary: description, publishedAt } = loaderData
     const id = params.id
     const images = postImages(loaderData, id)
+    if (import.meta.env.VITE_STATIC_EXPORT && images.ogImage.startsWith('/api/og/')) {
+      images.miniappImage = images.ogImage + '-mini.png'
+      images.ogImage += '.png'
+    }
     const ogImage = new URL(images.ogImage, appUrl).href
     const miniappImage = new URL(images.miniappImage, appUrl).href
     const miniAppEmbed = JSON.stringify(

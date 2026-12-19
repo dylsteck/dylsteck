@@ -1,6 +1,6 @@
 import { Canvas, useFrame, extend } from '@react-three/fiber'
 import { useGLTF, shaderMaterial } from '@react-three/drei'
-import { Suspense, useMemo, useRef } from 'react'
+import { Suspense, useState, useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { centerScaledObject } from '../../lib/center-scaled-object'
 import {
@@ -18,9 +18,9 @@ if (typeof window !== 'undefined') {
 const HolographicMaterial = shaderMaterial(
   {
     uTime: 0,
-    uColor1: new THREE.Color('#4a90d9'),  // Steel blue
-    uColor2: new THREE.Color('#6b7b8c'),  // Blue gray
-    uColor3: new THREE.Color('#3a5f82'),  // Dark steel blue
+    uColor1: new THREE.Color('#4a90d9'), // Steel blue
+    uColor2: new THREE.Color('#6b7b8c'), // Blue gray
+    uColor3: new THREE.Color('#3a5f82'), // Dark steel blue
     uFresnelPower: 2.0,
     uGlowIntensity: 1.0,
   },
@@ -93,7 +93,7 @@ const HolographicMaterial = shaderMaterial(
       
       gl_FragColor = vec4(finalColor, alpha);
     }
-  `
+  `,
 )
 
 // Extend Three.js with the custom material
@@ -103,7 +103,10 @@ extend({ HolographicMaterial })
 declare global {
   namespace JSX {
     interface IntrinsicElements {
-      holographicMaterial: React.DetailedHTMLProps<React.HTMLAttributes<HTMLElement>, HTMLElement> & {
+      holographicMaterial: React.DetailedHTMLProps<
+        React.HTMLAttributes<HTMLElement>,
+        HTMLElement
+      > & {
         uTime?: number
         uColor1?: THREE.Color
         uColor2?: THREE.Color
@@ -120,7 +123,7 @@ declare global {
 function Model({ size = 'large' }: { size?: 'small' | 'large' }) {
   const { scene } = useGLTF('/models/ds-grey.glb')
   const meshRef = useRef<THREE.Group>(null)
-  
+
   // Clone the scene and apply holographic material
   const clonedScene = useMemo(() => {
     const clone = scene.clone(true)
@@ -130,13 +133,13 @@ function Model({ size = 'large' }: { size?: 'small' | 'large' }) {
   // Center and scale the model - use useMemo to ensure consistent positioning
   const positionedScene = useMemo(() => {
     if (!clonedScene) return clonedScene
-    
+
     // Create a fresh clone to avoid mutations
     const scene = clonedScene.clone(true)
     // Scale first, then center. Translating to the unscaled center and scaling
     // afterward leaves a bottom-origin model sitting high in the frame.
     centerScaledObject(scene, size === 'small' ? 1.9 : 2.5)
-    
+
     // Apply holographic material to all meshes
     scene.traverse((child) => {
       if (child instanceof THREE.Mesh) {
@@ -146,15 +149,15 @@ function Model({ size = 'large' }: { size?: 'small' | 'large' }) {
         child.material = holoMaterial
       }
     })
-    
+
     return scene
   }, [clonedScene, size])
 
   // Rotate the model and update shader time
   useFrame((state, delta) => {
     if (meshRef.current) {
-      meshRef.current.rotation.y += (Math.PI * 2) / 20 * delta
-      
+      meshRef.current.rotation.y += ((Math.PI * 2) / 20) * delta
+
       // Update time uniform for all holographic materials
       meshRef.current.traverse((child) => {
         if (child instanceof THREE.Mesh && child.material instanceof THREE.ShaderMaterial) {
@@ -166,11 +169,7 @@ function Model({ size = 'large' }: { size?: 'small' | 'large' }) {
     }
   })
 
-  return (
-    <group ref={meshRef}>
-      {positionedScene && <primitive object={positionedScene} />}
-    </group>
-  )
+  return <group ref={meshRef}>{positionedScene && <primitive object={positionedScene} />}</group>
 }
 
 function createLogoRenderer(canvas: HTMLCanvasElement) {
@@ -205,17 +204,26 @@ function tuneLogoRenderer(state: {
 }
 
 export default function DS3DIcon({ size = 'large' }: { size?: 'small' | 'large' }) {
-  const containerClass = size === 'small' 
-    ? 'w-[36px] h-[36px] opacity-80 mt-0.5 mb-1' 
-    : 'home-mark w-[350px] h-[350px]'
-  
-  const cameraConfig = size === 'small'
-    ? { position: [0, 0, 2.5] as [number, number, number], fov: 65 }
-    : { position: [0, 0, 4.5] as [number, number, number], fov: 45 }
+  const container = useRef<HTMLDivElement>(null)
+  const [visible, setVisible] = useState(true)
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting))
+    if (container.current) observer.observe(container.current)
+    return () => observer.disconnect()
+  }, [])
+  const containerClass =
+    size === 'small' ? 'w-[36px] h-[36px] opacity-80 mt-0.5 mb-1' : 'home-mark w-[350px] h-[350px]'
+
+  const cameraConfig =
+    size === 'small'
+      ? { position: [0, 0, 2.5] as [number, number, number], fov: 65 }
+      : { position: [0, 0, 4.5] as [number, number, number], fov: 45 }
 
   return (
-    <div className={containerClass} data-logo-mode="webgl">
+    <div ref={container} className={containerClass} data-logo-mode="webgl">
       <Canvas
+        dpr={[1, 1.5]}
+        frameloop={visible ? 'always' : 'never'}
         camera={cameraConfig}
         gl={(defaults) => createLogoRenderer(defaults.canvas as HTMLCanvasElement)}
         onCreated={tuneLogoRenderer}
@@ -232,4 +240,3 @@ export default function DS3DIcon({ size = 'large' }: { size?: 'small' | 'large' 
     </div>
   )
 }
-

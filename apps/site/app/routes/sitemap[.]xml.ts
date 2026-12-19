@@ -1,4 +1,4 @@
-import { published } from '../content/published.server'
+import { getIndex } from '../content/published.server'
 import { createFileRoute } from '@tanstack/react-router'
 import { appUrl } from '../lib/site'
 
@@ -6,10 +6,10 @@ export const Route = createFileRoute('/sitemap.xml')({
   server: {
     handlers: {
       GET: async () => {
-        const {posts, videos: videosList}=await published()
+        const { posts, videos: videosList } = await getIndex()
         const blogs = posts.map((post) => ({
           url: `${appUrl}/blog/${post.slug}`,
-          lastModified: post.metadata.publishedAt,
+          lastModified: post.publishedAt,
         }))
 
         const videos = videosList.map((video) => ({
@@ -31,7 +31,7 @@ ${allUrls
     (entry) => `  <url>
     <loc>${entry.url}</loc>
     <lastmod>${entry.lastModified}</lastmod>
-  </url>`
+  </url>`,
   )
   .join('\n')}
 </urlset>`

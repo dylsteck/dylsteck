@@ -1,8 +1,12 @@
+import { loadFeed } from '../content/feed'
 import { createFileRoute } from '@tanstack/react-router'
 import FeedMasonry from '../feed/feed-masonry'
 
 export const Route = createFileRoute('/_panels/')({
-  validateSearch: (search: Record<string, unknown>): {
+  loader: () => loadFeed(),
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): {
     filter?: string
     view?: 'list'
   } => ({
@@ -13,5 +17,5 @@ export const Route = createFileRoute('/_panels/')({
 })
 
 function Home() {
-  return <FeedMasonry embedded />
+  return <FeedMasonry items={Route.useLoaderData()} embedded />
 }

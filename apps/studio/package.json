@@ -5,12 +5,14 @@
   "scripts": {
     "build": "vite build",
     "seed": "tsx seed.ts",
-    "dev": "pnpm build && pnpm seed && wrangler dev local.ts --config wrangler.jsonc --local --no-infer-origin-from-routes --ip 127.0.0.1 --port 8787 --persist-to ../../.wrangler/state",
-    "deploy": "pnpm build && wrangler deploy -c wrangler.jsonc"
+    "dev": "bun run build && bun run seed && wrangler dev local.ts --config wrangler.jsonc --local --no-infer-origin-from-routes --ip 127.0.0.1 --port 8787 --persist-to ../../.wrangler/state",
+    "deploy": "bun run build && wrangler deploy -c wrangler.jsonc",
+    "archive": "tsx archive.ts"
   },
   "dependencies": {
     "@dylsteck/content": "workspace:*",
     "@dylsteck/ui": "workspace:*",
+    "@fontsource-variable/geist": "^5.2.5",
     "@tiptap/extension-image": "^3.35.2",
     "@tiptap/markdown": "^3.35.2",
     "@tiptap/react": "^3.35.2",
@@ -20,7 +22,8 @@
     "lucide-react": "^1.94.0",
     "react": "19.2.3",
     "react-dom": "19.2.3",
-    "react-farcaster-embed": "^1.11.0"
+    "react-farcaster-embed": "^1.11.0",
+    "react-markdown": "^10.1.0"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261216.1",

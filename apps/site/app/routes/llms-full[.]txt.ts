@@ -1,26 +1,22 @@
-import { published } from '../content/published.server'
+import { published, getIndex } from '../content/published.server'
 import { createFileRoute } from '@tanstack/react-router'
-import { socialLinks } from '../lib/constants'
-import {
-  getRootMarkdownFiles,
-} from '../blog/utils'
 
 export const Route = createFileRoute('/llms-full.txt')({
   server: {
     handlers: {
       GET: async () => {
-        const {posts, videos}=await published()
+        const { posts, videos } = await published()
+        const { profile } = await getIndex()
+        const socialLinks = profile?.links ?? []
         try {
           let content = `# Dylan Steck - Full Content\n\n`
           content += `This file contains all markdown content from [dylansteck.com](https://dylansteck.com)\n\n`
 
           content += `## Pages\n\n`
-          content += `- [Homepage](/) - Dylan Steck, Engineer at Coinbase\n`
+          content += `- [Homepage](/) - ${profile?.title}, ${profile?.role}\n`
           content += `- [RSS Feed](/rss) - RSS feed\n\n`
 
-          const blogPosts = posts.sort((a, b) =>
-            a.slug.localeCompare(b.slug)
-          )
+          const blogPosts = posts.sort((a, b) => a.slug.localeCompare(b.slug))
           if (blogPosts.length > 0) {
             content += `## Blog Posts\n\n`
             blogPosts.forEach((post) => {
@@ -43,12 +39,6 @@ export const Route = createFileRoute('/llms-full.txt')({
 
           content += `${'='.repeat(80)}\n\n`
 
-          getRootMarkdownFiles().forEach((file) => {
-            content += `## ${file.path}\n\n`
-            content += file.content
-            content += `\n\n${'-'.repeat(60)}\n\n`
-          })
-
           blogPosts.forEach((post) => {
             content += `## ${post.metadata.title} - [/blog/${post.slug}](/blog/${post.slug})\n\n`
             content += post.content
@@ -56,7 +46,7 @@ export const Route = createFileRoute('/llms-full.txt')({
           })
 
           content += `## About\n\n`
-          content += `Dylan Steck is an engineer at [Coinbase](https://www.coinbase.com), focused on building products onchain that give people more agency.\n`
+          content += `${profile?.about ?? ''}\n`
           content += `This export contains all the markdown content from his personal website at dylansteck.com.\n`
 
           return new Response(content, {

@@ -25,7 +25,20 @@ const block = z.discriminatedUnion('type', [
     afterLabel: text,
   }),
 ])
+export const profileSchema = z.object({
+  ...base,
+  key: z.literal('site-profile'),
+  kind: z.literal('profile'),
+  role: text,
+  intro: text,
+  description: text,
+  about: text,
+  portrait: text,
+  links: z.array(z.object({ text, url: text })),
+})
+export type Profile = z.infer<typeof profileSchema>
 export const entrySchema = z.discriminatedUnion('kind', [
+  profileSchema,
   z.object({
     ...base,
     kind: z.literal('post'),
@@ -103,6 +116,13 @@ export function validateRelease(entries: Entry[]) {
       if (!Number.isFinite(Date.parse(e.kind === 'post' ? e.publishedAt : e.date)))
         throw Error('Check the publication date')
     }
+    if (e.kind === 'profile') {
+      if (e.portrait) url(e.portrait)
+      for (const link of e.links) {
+        url(link.url)
+        if (!link.text.trim()) throw Error('Name each profile link')
+      }
+    }
     if (e.kind === 'app') {
       url(e.url)
       url(e.imageUrl)
@@ -135,6 +155,7 @@ export function validateRelease(entries: Entry[]) {
 }
 
 export function nextRelease(live: Release, entry: Entry, remove: boolean): Release {
+  if (entry.kind === 'profile' && remove) throw Error('The site profile must stay published')
   const previous = live.entries.find((e) => e.key === entry.key)
   const entries = live.entries.filter((e) => e.key !== entry.key)
   if (!remove) entries.splice(previous ? live.entries.indexOf(previous) : 0, 0, entry)

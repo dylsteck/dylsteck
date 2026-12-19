@@ -3,10 +3,10 @@ import Video from '../components/video'
 import DetailPanelToolbar from '../components/detail-panel-toolbar'
 import { createServerFn } from '@tanstack/react-start'
 import { notFound } from '@tanstack/react-router'
-import { published } from '../content/published.server'
+import { getIndex } from '../content/published.server'
 const loadVideo = createServerFn({ method: 'GET' })
   .validator((id: string) => id)
-  .handler(async ({ data }) => (await published()).videos.find((v) => v.id === data) ?? null)
+  .handler(async ({ data }) => (await getIndex()).videos.find((v) => v.id === data) ?? null)
 import { appUrl, createMiniAppEmbed } from '../sitemap'
 
 export const Route = createFileRoute('/_panels/video/$id')({

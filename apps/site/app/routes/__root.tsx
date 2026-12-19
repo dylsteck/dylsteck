@@ -1,11 +1,8 @@
 /// <reference types="vite/client" />
+import '@fontsource-variable/geist'
+import '@fontsource-variable/geist-mono'
 import type { ReactNode } from 'react'
-import {
-  HeadContent,
-  Outlet,
-  Scripts,
-  createRootRoute,
-} from '@tanstack/react-router'
+import { HeadContent, Outlet, Scripts, createRootRoute } from '@tanstack/react-router'
 import { MiniAppProvider } from '../components/mini-app-provider'
 import { appUrl, bannerImg, createMiniAppEmbed } from '../lib/site'
 import appCss from '@dylsteck/ui/global.css?url'
@@ -25,17 +22,6 @@ export const Route = createRootRoute({
         content: 'width=device-width, initial-scale=1',
       },
       { title: 'Dylan Steck' },
-      {
-        name: 'description',
-        content:
-          'The homepage of Dylan Steck, an engineer at Base focused on building products onchain that give people more agency',
-      },
-      { property: 'og:title', content: 'Dylan Steck' },
-      {
-        property: 'og:description',
-        content:
-          'The homepage of Dylan Steck, an engineer at Base focused on building products onchain that give people more agency',
-      },
       { property: 'og:image', content: bannerImg },
       { property: 'og:url', content: appUrl },
       { property: 'og:site_name', content: 'Dylan Steck' },
@@ -44,8 +30,7 @@ export const Route = createRootRoute({
       { name: 'robots', content: 'index, follow' },
       {
         name: 'googlebot',
-        content:
-          'index, follow, max-video-preview:-1, max-image-preview:large, max-snippet:-1',
+        content: 'index, follow, max-video-preview:-1, max-image-preview:large, max-snippet:-1',
       },
       { name: 'base:app_id', content: '689795f24e177e29024ef622' },
       { name: 'fc:frame', content: miniAppEmbed },
@@ -55,16 +40,6 @@ export const Route = createRootRoute({
       { rel: 'stylesheet', href: appCss },
       { rel: 'stylesheet', href: fcCss },
       { rel: 'icon', href: '/favicon.ico' },
-      { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
-      {
-        rel: 'preconnect',
-        href: 'https://fonts.gstatic.com',
-        crossOrigin: 'anonymous',
-      },
-      {
-        rel: 'stylesheet',
-        href: 'https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Geist:wght@400;500;600;700&display=swap',
-      },
     ],
   }),
   shellComponent: RootDocument,
@@ -74,12 +49,10 @@ function RootDocument({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <html
       lang="en"
-      className={cx(
-        'text-black bg-white dark:text-white dark:bg-black'
-      )}
+      className={cx('text-black bg-white dark:text-white dark:bg-black')}
       style={{
         fontFamily:
-          '"Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
+          '"Geist Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
       }}
     >
       <head>

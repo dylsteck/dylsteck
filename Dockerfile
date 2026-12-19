@@ -1,14 +1,14 @@
 FROM node:22-alpine AS builder
 WORKDIR /app
-RUN corepack enable
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
+COPY --from=oven/bun:1.3.9-alpine /usr/local/bin/bun /usr/local/bin/bun
+COPY package.json bun.lock ./
 COPY apps/site/package.json apps/site/
 COPY apps/studio/package.json apps/studio/
 COPY packages/content/package.json packages/content/
 COPY packages/ui/package.json packages/ui/
-RUN pnpm install --frozen-lockfile --filter @dylsteck/site...
+RUN bun install --frozen-lockfile
 COPY . .
-RUN pnpm run build:node
+RUN bun run build:node
 
 FROM node:22-alpine
 WORKDIR /app

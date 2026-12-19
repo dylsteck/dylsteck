@@ -9,7 +9,9 @@ import { resolve } from 'node:path'
 const isNodeTarget = process.env.DEPLOY_TARGET === 'node'
 
 export default defineConfig({
+  define: { 'import.meta.env.VITE_RELEASE_BUILD': JSON.stringify(crypto.randomUUID()) },
   resolve: {
+    dedupe: ['react', 'react-dom'],
     tsconfigPaths: true,
     noExternal: ['react-tweet', 'react-farcaster-embed', '@farcaster/miniapp-sdk', 'cf-workers-og'],
   },
@@ -27,13 +29,18 @@ export default defineConfig({
       },
       async load(id) {
         if (id === '\0virtual:studio-baseline')
-          return 'export default ' + JSON.stringify((await import('@dylsteck/content/baseline')).baseline())
+          return (
+            'export default ' +
+            JSON.stringify((await import('@dylsteck/content/baseline')).baseline())
+          )
       },
     },
-    isNodeTarget ? nitro() : cloudflare({
-      viteEnvironment: { name: 'ssr' },
-      persistState: { path: resolve('../../.wrangler/state') },
-    }),
+    isNodeTarget
+      ? nitro()
+      : cloudflare({
+          viteEnvironment: { name: 'ssr' },
+          persistState: { path: resolve('../../.wrangler/state') },
+        }),
     tailwindcss(),
     tanstackStart({
       srcDirectory: 'app',

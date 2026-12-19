@@ -1,3 +1,4 @@
+import { hydrate, stage } from './publish'
 import type { D1Database, R2Bucket } from '@cloudflare/workers-types'
 import { entrySchema, nextRelease, type Release, type Entry } from '@dylsteck/content/model'
 
@@ -51,9 +52,14 @@ export async function api(request: Request, { DB, ORIGINALS, RELEASES }: Binding
       DB.prepare('SELECT * FROM releases ORDER BY created DESC LIMIT 30').all(),
     ])
     if (!live) return fail('Missing published baseline', 503)
+    const release = await hydrate(RELEASES, await live.json<Release>())
+    const drafts = rows.results.map(({ body, ...row }) => ({ ...row, entry: JSON.parse(body) }))
+    const profile = release.entries.find((e) => e.kind === 'profile')
+    if (profile && !drafts.some((d) => d.entry.key === profile.key))
+      drafts.push({ entry: profile, version: 0, updated: 0 })
     return json({
-      drafts: rows.results.map(({ body, ...row }) => ({ ...row, entry: JSON.parse(body) })),
-      live: await live.json(),
+      drafts,
+      live: release,
       media: images.objects.map((o) => '/' + o.key),
       releases: releases.results,
     })
@@ -102,7 +108,7 @@ export async function api(request: Request, { DB, ORIGINALS, RELEASES }: Binding
     return fail('Not found', 404)
   const current = await RELEASES.get('live.json')
   if (!current) return fail('Missing baseline', 503)
-  const live = await current.json<Release>()
+  const live = await hydrate(RELEASES, await current.json<Release>())
   if (body.base !== live.id) return fail('The live site changed. Reload and review again.', 409)
   let next: Release, label: string
   if (path === '/api/restore') {
@@ -111,7 +117,7 @@ export async function api(request: Request, { DB, ORIGINALS, RELEASES }: Binding
       .first<{ id: string }>()
     const obj = row && (await RELEASES.get(row.id + '.json'))
     if (!obj) return fail('Unknown release')
-    next = { ...(await obj.json<Release>()), id: crypto.randomUUID() }
+    next = { ...(await hydrate(RELEASES, await obj.json<Release>())), id: crypto.randomUUID() }
     label = 'Restore ' + row!.id.slice(0, 8)
   } else {
     const draft = await DB.prepare('SELECT body FROM drafts WHERE id=? AND version=?')
@@ -132,9 +138,13 @@ export async function api(request: Request, { DB, ORIGINALS, RELEASES }: Binding
     if (!obj) return fail('Missing upload: ' + key)
     await RELEASES.put('media/' + key, obj.body, { httpMetadata: obj.httpMetadata })
   }
+  const index = await stage(RELEASES, next, current.customMetadata?.index)
   const serialized = JSON.stringify(next)
   await RELEASES.put(next.id + '.json', serialized)
-  const put = await RELEASES.put('live.json', serialized, { onlyIf: { etagMatches: current.etag } })
+  const put = await RELEASES.put('live.json', serialized, {
+    customMetadata: { index },
+    onlyIf: { etagMatches: current.etag },
+  })
   if (!put) return fail('Another publication finished first. Reload and review again.', 409)
   await DB.prepare('INSERT INTO releases VALUES (?,?,?,?)')
     .bind(next.id, live.id, Date.now(), label)

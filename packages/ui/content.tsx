@@ -49,6 +49,8 @@ export function ContentBlock({ block: b, galleries }: { block: Part; galleries: 
       return b.url ? (
         <figure>
           <img
+            loading="lazy"
+            decoding="async"
             src={b.url}
             alt={b.alt}
             style={{ width: b.width ? b.width + '%' : undefined }}
@@ -60,7 +62,7 @@ export function ContentBlock({ block: b, galleries }: { block: Part; galleries: 
         <p>Choose an image</p>
       )
     case 'clip':
-      return <video src={b.url || undefined} controls />
+      return <video preload="metadata" src={b.url || undefined} controls />
     case 'comparison':
       return <Comparison {...b} />
     case 'gallery': {

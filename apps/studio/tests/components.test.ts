@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'vitest'
-import { baseline } from '@dylsteck/content/baseline'
+import { sample } from '@dylsteck/content/baseline'
 import { entrySchema, nextRelease } from '@dylsteck/content/model'
 import { markdown } from '@dylsteck/content/markdown'
 import { componentName, components, findComponents } from '../components'
 
-const live = baseline()
-const post = live.entries.find((e) => e.key === 'post-2025-recap')
-const picks = live.entries.find((e) => e.key === '2025-recap-best')
+const live = sample()
+const post = live.entries.find((e) => e.key === 'post-example')
+const picks = live.entries.find((e) => e.key === 'picks')
 if (post?.kind !== 'post' || picks?.kind !== 'gallery') throw Error('Missing recap fixtures')
 
 describe('Component library', () => {

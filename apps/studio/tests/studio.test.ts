@@ -1,44 +1,28 @@
 import { describe, expect, test } from 'vitest'
-import { baseline } from '@dylsteck/content/baseline'
+import { sample } from '@dylsteck/content/baseline'
 import { nextRelease, mediaKeys, entrySchema } from '@dylsteck/content/model'
 import worker from '../worker'
 import { api } from '../api'
 
-const release = baseline()
-const recap = release.entries.find((e) => e.key === 'post-2025-recap')!
+const release = sample()
+const recap = release.entries.find((e) => e.key === 'post-example')!
 if (recap.kind !== 'post') throw Error('Missing fixture')
 describe('Studio releases', () => {
-  test('imports the complete library and handles legacy HTML', () => {
-    expect(
-      ['post', 'video', 'app', 'gallery'].map(
-        (k) => release.entries.filter((e) => e.kind === k).length,
-      ),
-    ).toEqual([41, 13, 9, 6])
-    expect(recap.blocks.map((b) => b.type)).toEqual([
-      'markdown',
-      'cast',
-      'markdown',
-      'tweet',
-      'markdown',
-      'gallery',
-      'gallery',
-    ])
-    const parts = release.entries.flatMap((e) => (e.kind === 'post' ? e.blocks : []))
-    expect(parts.some((b) => b.type === 'clip')).toBe(true)
-    expect(parts.some((b) => b.type === 'image' && b.width === 65)).toBe(true)
-    expect(JSON.stringify(parts)).not.toContain('<style>')
+  test('protects the singleton profile', () => {
+    const profile = release.entries.find((e) => e.kind === 'profile')!
+    expect(() => nextRelease(release, profile, true)).toThrow('profile')
   })
   test('renames retain the original path without modifying the old release', () => {
     const changed = nextRelease(release, { ...recap, slug: 'new-recap' }, false)
     expect(changed.aliases[recap.slug]).toBe(recap.key)
     expect(release.aliases).toEqual({})
-    expect(changed.entries.length).toBe(69)
+    expect(changed.entries.length).toBe(release.entries.length)
     expect(
       nextRelease(changed, recap, true).entries.find((e) => e.key === recap.key),
     ).toBeUndefined()
   })
   test('rejects broken dependencies, duplicate paths and unsafe links', () => {
-    const gallery = release.entries.find((e) => e.key === '2025-recap-best')!
+    const gallery = release.entries.find((e) => e.key === 'picks')!
     expect(() => nextRelease(release, gallery, true)).toThrow('gallery')
     expect(() => nextRelease(release, { ...recap, key: 'copy' }, false)).toThrow('duplicate')
     expect(() => nextRelease(release, { ...recap, cover: 'javascript:alert(1)' }, false)).toThrow(

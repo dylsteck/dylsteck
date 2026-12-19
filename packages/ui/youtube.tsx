@@ -6,6 +6,7 @@ export default function YouTube({ id }: { id: string }) {
   return (
     <div className="my-6 aspect-video">
       <iframe
+        loading="lazy"
         className="h-full w-full rounded-lg"
         src={`https://www.youtube.com/embed/${id}`}
         title="YouTube video"

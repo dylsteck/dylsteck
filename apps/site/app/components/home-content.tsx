@@ -1,7 +1,7 @@
 import { Component, lazy, Suspense, useLayoutEffect, useState, type ReactNode } from 'react'
 import { ClientOnly, Link, useLocation } from '@tanstack/react-router'
-import AboutText from './about-text'
-import CoinbaseIcon from './icons/coinbase-icon'
+import Markdown from 'react-markdown'
+import type { Profile } from '@dylsteck/content/model'
 import DSGrayIcon from './icons/ds-gray-icon'
 import { PanelLayoutContext } from './panel-layout-context'
 import { canCreateWebGL2 } from '../lib/webgl-context'
@@ -10,10 +10,6 @@ const DS3DIcon = lazy(() => import('./icons/ds-3d-icon'))
 
 // One retry covers a GPU process that refuses the first context and then accepts one.
 const maxLogoAttempts = 2
-
-function LogoPlaceholder() {
-  return <div className="home-mark" />
-}
 
 function StaticMonogram() {
   return (
@@ -41,7 +37,7 @@ class LogoErrorBoundary extends Component<
   }
 
   render() {
-    if (this.state.failed) return <LogoPlaceholder />
+    if (this.state.failed) return <StaticMonogram />
     return this.props.children
   }
 }
@@ -51,16 +47,22 @@ function HomeLogo() {
   const [webgl, setWebgl] = useState<boolean | null>(null)
 
   useLayoutEffect(() => {
-    setWebgl(canCreateWebGL2())
+    if (
+      matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      (navigator as Navigator & { connection?: { saveData: boolean } }).connection?.saveData
+    )
+      return
+    const timer = setTimeout(() => setWebgl(canCreateWebGL2()), 900)
+    return () => clearTimeout(timer)
   }, [])
 
   if (webgl === false || attempt >= maxLogoAttempts) return <StaticMonogram />
-  if (webgl === null) return <LogoPlaceholder />
+  if (webgl === null) return <StaticMonogram />
 
   return (
     <LogoErrorBoundary key={attempt} onFail={() => setAttempt((current) => current + 1)}>
-      <ClientOnly fallback={<LogoPlaceholder />}>
-        <Suspense fallback={<LogoPlaceholder />}>
+      <ClientOnly fallback={<StaticMonogram />}>
+        <Suspense fallback={<StaticMonogram />}>
           <DS3DIcon size="large" />
         </Suspense>
       </ClientOnly>
@@ -68,24 +70,36 @@ function HomeLogo() {
   )
 }
 
-export default function HomeContent({ children }: { children: ReactNode }) {
+export default function HomeContent({
+  children,
+  profile,
+}: {
+  children: ReactNode
+  profile: Profile | null
+}) {
   const [isCollapsed, setIsCollapsed] = useState(true)
   const { pathname } = useLocation()
   const [expandedPath, setExpandedPath] = useState<string | null>(null)
   const expanded = expandedPath === pathname
   const isDetail = pathname !== '/'
   const toggleExpanded = () => {
-    setExpandedPath((current) => current === pathname ? null : pathname)
+    setExpandedPath((current) => (current === pathname ? null : pathname))
   }
 
   return (
     <PanelLayoutContext.Provider value={{ isExpanded: expanded, toggleExpanded }}>
-      <div className={`home-layout${isCollapsed ? ' is-profile-collapsed' : ''}${expanded ? ' is-content-expanded' : ''}${isDetail ? ' is-detail-page' : ''}`}>
+      <div
+        className={`home-layout${isCollapsed ? ' is-profile-collapsed' : ''}${expanded ? ' is-content-expanded' : ''}${isDetail ? ' is-detail-page' : ''}`}
+      >
         <section
           className={`home-stage${isCollapsed ? ' is-collapsed' : ''}`}
-          aria-label="Dylan Steck"
+          aria-label={profile?.title}
         >
-          <Link to="/about" className="home-about-pill" aria-current={pathname === '/about' ? 'page' : undefined}>
+          <Link
+            to="/about"
+            className="home-about-pill"
+            aria-current={pathname === '/about' ? 'page' : undefined}
+          >
             About
           </Link>
           <button
@@ -97,7 +111,13 @@ export default function HomeContent({ children }: { children: ReactNode }) {
             onClick={() => setIsCollapsed((collapsed) => !collapsed)}
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M12 19V5m-7 7 7-7 7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+              <path
+                d="M12 19V5m-7 7 7-7 7 7"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
             </svg>
           </button>
           <div className="home-logo" role="img" aria-label="Rotating DS monogram">
@@ -105,21 +125,29 @@ export default function HomeContent({ children }: { children: ReactNode }) {
           </div>
           <div className="home-caption">
             <h1 className="mb-1 text-base font-medium text-neutral-700 dark:text-neutral-300">
-              Dylan Steck
+              {profile?.title}
             </h1>
-            <p className="home-compact-role text-xs text-neutral-500">
-              Engineer at{' '}
-              <span className="mx-0.5 inline-flex align-middle">
-                <CoinbaseIcon className="h-3 w-3 text-[#0052FF] dark:text-white" />
-              </span>{' '}
-              Coinbase
-            </p>
+            <p className="home-compact-role text-xs text-neutral-500">{profile?.role}</p>
             <div id="home-profile-details" className="home-profile-details">
-              <AboutText />
+              <div className="max-w-sm text-sm text-neutral-500 [&_a]:underline">
+                <Markdown skipHtml>{profile?.intro}</Markdown>
+              </div>
             </div>
           </div>
         </section>
-        <section className="home-feed" aria-label={pathname === '/' ? 'Feed' : pathname === '/about' ? 'About' : pathname.startsWith('/video/') ? 'Video' : 'Blog post'} data-scroll-restoration-id="home-content-panel">
+        <section
+          className="home-feed"
+          aria-label={
+            pathname === '/'
+              ? 'Feed'
+              : pathname === '/about'
+                ? 'About'
+                : pathname.startsWith('/video/')
+                  ? 'Video'
+                  : 'Blog post'
+          }
+          data-scroll-restoration-id="home-content-panel"
+        >
           {children}
         </section>
       </div>

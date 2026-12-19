@@ -220,7 +220,11 @@ export function Picture({
   )
 }
 export const source = (url: string) =>
-  url.startsWith('/') && !url.startsWith('/media/') ? 'https://dylansteck.com' + url : url
+  url.startsWith('/') && !url.startsWith('/media/')
+    ? (['127.0.0.1', 'localhost'].includes(location.hostname)
+        ? 'http://localhost:3000'
+        : 'https://dylansteck.com') + url
+    : url
 
 function BlockPicker({ insert, close }: { insert: (parts: Part[]) => void; close: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null)

@@ -1,4 +1,4 @@
-import { published } from '../content/published.server'
+import { getArticle } from '../content/published.server'
 import { createFileRoute } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
 import ArticleRedirect from '../components/article-redirect'
@@ -8,13 +8,13 @@ import { appUrl, createMiniAppEmbed } from '../sitemap'
 const getArticleMeta = createServerFn({ method: 'GET' })
   .validator((id: string) => id)
   .handler(async ({ data: id }) => {
-    const post = (await published()).find(id)
+    const post = await getArticle(id)
     if (!post) return null
     return {
       title: post.metadata.title,
       summary: post.metadata.summary,
       publishedAt: post.metadata.publishedAt,
-      cover: post.metadata.cover ? new URL(post.metadata.cover,appUrl).href : undefined,
+      cover: post.metadata.cover ? new URL(post.metadata.cover, appUrl).href : undefined,
     }
   })
 
@@ -29,7 +29,7 @@ export const Route = createFileRoute('/articles/$id')({
     const ogImage = new URL(images.ogImage, appUrl).href
     const miniappImage = new URL(images.miniappImage, appUrl).href
     const miniAppEmbed = JSON.stringify(
-      createMiniAppEmbed('Read Post', miniappImage, `${appUrl}/blog/${id}`)
+      createMiniAppEmbed('Read Post', miniappImage, `${appUrl}/blog/${id}`),
     )
     return {
       meta: [

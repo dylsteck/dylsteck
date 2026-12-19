@@ -1,15 +1,20 @@
-import { useEffect, useState, useTransition, type CSSProperties, type ReactNode } from 'react'
+import { useTransition, type CSSProperties, type ReactNode } from 'react'
 import Image from '../components/image'
 import { Link, useNavigate, useSearch, useLocation } from '@tanstack/react-router'
 import type { FeedItem } from 'app/api/feed/types'
 import FeedFilter, { FILTER_OPTIONS, FilterType, ViewMode } from '../components/feed-filter'
-import { useFeed } from '../hooks/use-feed'
 
 function parseFilterFromSearch(filter: string | undefined): FilterType {
-  return FILTER_OPTIONS.includes(filter as FilterType) ? filter as FilterType : 'all'
+  return FILTER_OPTIONS.includes(filter as FilterType) ? (filter as FilterType) : 'all'
 }
 
-export default function FeedMasonry({ embedded = false }: { embedded?: boolean }) {
+export default function FeedMasonry({
+  embedded = false,
+  items: allItems,
+}: {
+  embedded?: boolean
+  items: FeedItem[]
+}) {
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const search = useSearch({ strict: false }) as {
@@ -18,18 +23,8 @@ export default function FeedMasonry({ embedded = false }: { embedded?: boolean }
   }
   const [, startTransition] = useTransition()
 
-  const [shouldAnimate, setShouldAnimate] = useState(false)
-
   const activeFilter = parseFilterFromSearch(search.filter)
   const viewMode: ViewMode = search.view === 'list' ? 'list' : 'grid'
-
-  const { items: allItems, isLoading } = useFeed()
-
-  useEffect(() => {
-    if (!isLoading && allItems.length > 0) {
-      setShouldAnimate(true)
-    }
-  }, [isLoading, allItems.length])
 
   const handleViewModeChange = (mode: ViewMode) => {
     startTransition(() => {
@@ -58,38 +53,37 @@ export default function FeedMasonry({ embedded = false }: { embedded?: boolean }
     })
   }
 
-  const filteredItems = activeFilter === 'all'
-    ? allItems
-    : allItems.filter(item => item.type === (activeFilter === 'apps' ? 'app' : activeFilter))
-
-  if (isLoading && activeFilter !== 'apps') {
-    return (
-      <>
-        <div className={embedded ? 'home-feed-toolbar' : 'pt-8 sm:pt-9'}>
-          <FeedFilter embedded={embedded} activeFilter={activeFilter} onFilterChange={handleFilterChange} viewMode={viewMode} onViewModeChange={handleViewModeChange} />
-        </div>
-        <div className={embedded ? 'home-feed-items' : 'max-w-7xl mx-auto px-6 sm:px-8 pb-6 sm:pb-12 pt-2 sm:pt-4'}>
-        </div>
-      </>
-    )
-  }
+  const filteredItems =
+    activeFilter === 'all'
+      ? allItems
+      : allItems.filter((item) => item.type === (activeFilter === 'apps' ? 'app' : activeFilter))
 
   return (
     <>
       <div className={embedded ? 'home-feed-toolbar' : 'pt-8 sm:pt-9'}>
-        <FeedFilter embedded={embedded} activeFilter={activeFilter} onFilterChange={handleFilterChange} viewMode={viewMode} onViewModeChange={handleViewModeChange} />
+        <FeedFilter
+          embedded={embedded}
+          activeFilter={activeFilter}
+          onFilterChange={handleFilterChange}
+          viewMode={viewMode}
+          onViewModeChange={handleViewModeChange}
+        />
       </div>
-      <div className={embedded ? 'home-feed-items' : 'max-w-7xl mx-auto px-6 sm:px-8 pb-6 sm:pb-12 pt-2 sm:pt-4'}>
+      <div
+        className={
+          embedded ? 'home-feed-items' : 'max-w-7xl mx-auto px-6 sm:px-8 pb-6 sm:pb-12 pt-2 sm:pt-4'
+        }
+      >
         {viewMode === 'grid' ? (
-          <div className={`masonry-grid feed-grid ${embedded ? 'home-feed-grid' : ''} ${shouldAnimate ? 'feed-items-animate' : ''}`}>
+          <div className={`masonry-grid feed-grid ${embedded ? 'home-feed-grid' : ''}`}>
             {filteredItems.map((item, index) => (
-              <FeedMasonryItem key={item.id} item={item} index={index} shouldAnimate={shouldAnimate} />
+              <FeedMasonryItem key={item.id} item={item} index={index} />
             ))}
           </div>
         ) : (
           <div className="flex flex-col gap-4">
             {filteredItems.map((item, index) => (
-              <FeedListItem key={item.id} item={item} index={index} shouldAnimate={shouldAnimate} />
+              <FeedListItem key={item.id} item={item} />
             ))}
           </div>
         )}
@@ -98,28 +92,38 @@ export default function FeedMasonry({ embedded = false }: { embedded?: boolean }
   )
 }
 
-function FeedMasonryItem({ item, index, shouldAnimate }: { item: FeedItem; index: number; shouldAnimate: boolean }) {
+function FeedMasonryItem({ item, index }: { item: FeedItem; index: number }) {
   if (!item.imageUrl) {
-    return null
+    return <FeedListItem item={item} />
   }
 
   return (
-    <FeedItemLink
-      item={item}
-      className={`group block ${shouldAnimate ? 'feed-item-fade-in' : ''}`}
-      style={shouldAnimate ? { animationDelay: `${Math.min(index * 50, 500)}ms` } : undefined}
-    >
-      <div className="transition-all duration-300 hover:opacity-90">
-        <div className={`relative w-full mb-2 aspect-[1200/630] overflow-hidden rounded-sm ${item.type === 'app' ? 'bg-neutral-50 dark:bg-neutral-900' : ''}`}>
+    <FeedItemLink item={item} className={'group block'}>
+      <div className="transition-opacity duration-200 hover:opacity-90">
+        <div
+          className={`relative w-full mb-2 aspect-[1200/630] overflow-hidden rounded-sm ${item.type === 'app' ? 'bg-neutral-50 dark:bg-neutral-900' : ''}`}
+        >
           <Image
             src={item.imageUrl}
+            srcSet={
+              item.imageUrl.startsWith('/api/og/blog/')
+                ? (import.meta.env.VITE_STATIC_EXPORT
+                    ? item.imageUrl.replace(/\.png$/, '-600.webp')
+                    : item.imageUrl + '?width=600') +
+                  ' 600w, ' +
+                  item.imageUrl +
+                  ' 1200w'
+                : undefined
+            }
             alt={item.title}
+            priority={index < 2}
+            fetchPriority={index === 0 ? 'high' : 'auto'}
             fill
             className={item.type === 'app' ? 'object-contain p-8 sm:p-10' : 'object-cover'}
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+            sizes="(max-width: 639px) 100vw, (max-width: 767px) 50vw, 25vw"
           />
         </div>
-        <p className="text-sm text-neutral-500 dark:text-neutral-500 group-hover:text-neutral-700 dark:group-hover:text-neutral-300 transition-colors">
+        <p className="text-[13px] leading-snug text-neutral-700 dark:text-neutral-300 group-hover:text-black dark:group-hover:text-white transition-colors">
           {item.title}
         </p>
       </div>
@@ -137,24 +141,34 @@ function formatRelativeDate(dateStr: string): string {
   if (diffDays === 1) return 'yesterday'
   if (diffDays < 7) return `${diffDays}d ago`
 
-  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+  const months = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
+  ]
   const sameYear = date.getFullYear() === now.getFullYear()
   return sameYear
     ? `${months[date.getMonth()]} ${date.getDate()}`
     : `${months[date.getMonth()]} ${date.getDate()}, ${date.getFullYear()}`
 }
 
-function FeedListItem({ item, index, shouldAnimate }: { item: FeedItem; index: number; shouldAnimate: boolean }) {
-  const className = `group block ${shouldAnimate ? 'feed-item-fade-in' : ''}`
-  const style = shouldAnimate ? { animationDelay: `${Math.min(index * 30, 300)}ms` } : undefined
+function FeedListItem({ item }: { item: FeedItem }) {
+  const className = 'group block'
 
   return (
-    <FeedItemLink item={item} className={className} style={style}>
+    <FeedItemLink item={item} className={className}>
       <div className="flex items-baseline justify-between gap-4 py-1 transition-all duration-200 hover:opacity-70">
         <div className="min-w-0">
-          <p className="text-sm text-neutral-900 dark:text-neutral-100 truncate">
-            {item.title}
-          </p>
+          <p className="text-sm text-neutral-900 dark:text-neutral-100 truncate">{item.title}</p>
           <p className="text-xs text-neutral-500 dark:text-neutral-500 mt-0.5">
             {item.type === 'app' ? 'App' : item.type}
           </p>
@@ -169,17 +183,33 @@ function FeedListItem({ item, index, shouldAnimate }: { item: FeedItem; index: n
   )
 }
 
-function FeedItemLink({ item, children, ...props }: {
+function FeedItemLink({
+  item,
+  children,
+  ...props
+}: {
   item: FeedItem
   children: ReactNode
   className?: string
   style?: CSSProperties
 }) {
+  function warmImage() {
+    if (
+      !item.leadImage ||
+      (navigator as Navigator & { connection?: { saveData: boolean } }).connection?.saveData
+    )
+      return
+    const image = new window.Image()
+    image.fetchPriority = 'low'
+    image.src = item.leadImage
+  }
   return item.type === 'app' ? (
     <a href={item.url} target="_blank" rel="noopener noreferrer" {...props}>
       {children}
     </a>
   ) : (
-    <Link to={item.url} {...props}>{children}</Link>
+    <Link onPointerEnter={warmImage} onFocus={warmImage} to={item.url} {...props}>
+      {children}
+    </Link>
   )
 }

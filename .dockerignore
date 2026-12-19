@@ -14,3 +14,13 @@ node_modules
 **/.tanstack
 **/.env*
 **/.obsidian
+
+.output
+.backups
+.content
+.exports
+output
+!.content/
+.content/*
+!.content/live.json
+!.content/media/

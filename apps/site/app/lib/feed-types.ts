@@ -6,6 +6,7 @@ export type FeedItem = {
   title: string
   date?: string
   dateTimestamp?: number
+  leadImage?: string
   imageUrl?: string
   url: string
   description?: string

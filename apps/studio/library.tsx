@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Download, List, LayoutGrid, PanelLeft, Plus, Search, X } from 'lucide-react'
+import { UserRound, Download, List, LayoutGrid, PanelLeft, Plus, Search, X } from 'lucide-react'
 import { DS_ICON_GREY_SVG } from '@dylsteck/ui/ds-icon-grey'
 import type { Draft, Entry, Library, Part } from '@dylsteck/content/model'
 import { ComponentGrid } from './component-preview'
@@ -36,7 +36,9 @@ export function EntryPreview({
             ? studioPostImage(entry, published, site)
             : entry.kind === 'video'
               ? entry.banner
-              : entry.imageUrl,
+              : entry.kind === 'profile'
+                ? entry.portrait
+                : entry.imageUrl,
         ]
   return (
     <span aria-hidden="true" className={'entry-preview ' + entry.kind}>
@@ -153,6 +155,7 @@ export function LibraryRail({
     }
     listRef.current?.scrollTo(0, 0)
   }
+  const profile = library.drafts.find((d) => d.entry.kind === 'profile')
   const matches = findComponents(query)
   const filter = query.trim().toLowerCase()
   const list = library.drafts
@@ -185,6 +188,17 @@ export function LibraryRail({
       <aside aria-label="Library">
         <div className="brand">
           <img alt="" src={logo} /> Studio
+          {profile && (
+            <button
+              className="profile-link"
+              title="Site profile"
+              aria-label="Site profile"
+              disabled={locked}
+              onClick={() => open(profile)}
+            >
+              <UserRound />
+            </button>
+          )}
           <button className="close" title="Hide library" onClick={hide}>
             <PanelLeft />
           </button>

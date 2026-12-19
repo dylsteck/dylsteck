@@ -1,3 +1,4 @@
+import Markdown from 'react-markdown'
 import Viewport from './viewport'
 import { EntryPreview, LibraryRail } from './library'
 import React, { useState, useEffect, useRef } from 'react'
@@ -45,7 +46,7 @@ async function request<T>(path: string, body?: unknown): Promise<T> {
   if (!r.ok) throw Error(data.error || 'Request failed')
   return data
 }
-type Kind = Exclude<Entry['kind'], 'pattern'>
+type Kind = Exclude<Entry['kind'], 'pattern' | 'profile'>
 const equal = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 function create(kind: Kind, title: string): Entry {
   const base = { title, key: crypto.randomUUID() }
@@ -98,9 +99,12 @@ function Studio({ initial }: { initial: Library }) {
   const first =
     drafts.find((d) => d.entry.key === location.hash.slice(1)) ??
     drafts.find((d) => d.entry.key === 'post-2025-recap') ??
+    drafts.find((d) => d.entry.kind === 'post') ??
     drafts[0]
   const [entry, setEntry] = useState(first.entry)
-  const [kind, setKind] = useState<Kind>(entry.kind === 'pattern' ? 'post' : entry.kind)
+  const [kind, setKind] = useState<Kind>(
+    entry.kind === 'pattern' || entry.kind === 'profile' ? 'post' : entry.kind,
+  )
   const [narrow, setNarrow] = useState(innerWidth <= 800)
   const [rail, setRail] = useState(!narrow)
   const workspace = useRef<HTMLElement>(null)
@@ -190,7 +194,7 @@ function Studio({ initial }: { initial: Library }) {
     location.replace('#' + d.entry.key)
     setEntry(d.entry)
     setSaved(d)
-    setKind(d.entry.kind)
+    if (d.entry.kind !== 'profile') setKind(d.entry.kind)
     setError('')
     setPanel(null)
     undo.current = []
@@ -507,6 +511,94 @@ function Studio({ initial }: { initial: Library }) {
                     )}
                   </article>
                 )}
+                {entry.kind === 'profile' && (
+                  <div className="profile-fields">
+                    {preview ? (
+                      <>
+                        <p>{entry.role}</p>
+                        <Markdown skipHtml>{entry.intro}</Markdown>
+                        {entry.portrait && (
+                          <img width={200} src={source(entry.portrait)} alt={entry.title} />
+                        )}
+                        <Markdown skipHtml>{entry.about}</Markdown>
+                        {entry.links.map((l, i) => (
+                          <span key={i}>
+                            {l.text} · {l.url}
+                          </span>
+                        ))}
+                      </>
+                    ) : (
+                      <>
+                        <Field
+                          label="Role"
+                          value={entry.role}
+                          onChange={(role) => edit({ ...entry, role })}
+                        />
+                        <Field
+                          label="Introduction · Markdown"
+                          long
+                          value={entry.intro}
+                          onChange={(intro) => edit({ ...entry, intro })}
+                        />
+                        <Field
+                          label="Search description"
+                          long
+                          value={entry.description}
+                          onChange={(description) => edit({ ...entry, description })}
+                        />
+                        <Picture
+                          value={entry.portrait}
+                          onChange={(portrait) => edit({ ...entry, portrait })}
+                          assets={assets}
+                        />
+                        <Field
+                          label="About · Markdown"
+                          long
+                          value={entry.about}
+                          onChange={(about) => edit({ ...entry, about })}
+                        />
+                        {entry.links.map((l, i) => (
+                          <div className="row" key={i}>
+                            <Field
+                              label="Label"
+                              value={l.text}
+                              onChange={(text) =>
+                                edit({
+                                  ...entry,
+                                  links: entry.links.map((v, j) => (i === j ? { ...v, text } : v)),
+                                })
+                              }
+                            />
+                            <Field
+                              label="URL"
+                              value={l.url}
+                              onChange={(url) =>
+                                edit({
+                                  ...entry,
+                                  links: entry.links.map((v, j) => (i === j ? { ...v, url } : v)),
+                                })
+                              }
+                            />
+                            <button
+                              onClick={() =>
+                                edit({ ...entry, links: entry.links.filter((_, j) => i !== j) })
+                              }
+                            >
+                              Remove
+                            </button>
+                          </div>
+                        ))}
+                        <button
+                          onClick={() =>
+                            edit({ ...entry, links: [...entry.links, { text: '', url: '' }] })
+                          }
+                        >
+                          Add link
+                        </button>
+                      </>
+                    )}
+                  </div>
+                )}
                 {entry.kind === 'gallery' &&
                   (preview ? (
                     <Gallery item={entry} />
@@ -716,7 +808,7 @@ function Studio({ initial }: { initial: Library }) {
                   </div>
                 )}
                 <div className="row between">
-                  {live && (
+                  {live && entry.kind !== 'profile' && (
                     <button
                       disabled={locked}
                       onClick={() => {

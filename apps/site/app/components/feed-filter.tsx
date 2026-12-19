@@ -10,7 +10,13 @@ interface FeedFilterProps {
   onViewModeChange: (mode: ViewMode) => void
 }
 
-export default function FeedFilter({ embedded = false, activeFilter, onFilterChange, viewMode, onViewModeChange }: FeedFilterProps) {
+export default function FeedFilter({
+  embedded = false,
+  activeFilter,
+  onFilterChange,
+  viewMode,
+  onViewModeChange,
+}: FeedFilterProps) {
   return (
     <div className="w-full">
       <div className={embedded ? 'py-1.5' : 'max-w-7xl mx-auto px-6 sm:px-8 py-1.5'}>
@@ -38,6 +44,7 @@ export default function FeedFilter({ embedded = false, activeFilter, onFilterCha
           </div>
           <div className="flex items-center gap-4">
             <button
+              aria-pressed={viewMode === 'grid'}
               onClick={() => onViewModeChange('grid')}
               className={`text-xs transition-colors cursor-pointer ${
                 viewMode === 'grid'
@@ -48,6 +55,7 @@ export default function FeedFilter({ embedded = false, activeFilter, onFilterCha
               Grid
             </button>
             <button
+              aria-pressed={viewMode === 'list'}
               onClick={() => onViewModeChange('list')}
               className={`text-xs transition-colors cursor-pointer ${
                 viewMode === 'list'

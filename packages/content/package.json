@@ -12,10 +12,8 @@
     "./model": "./model.ts",
     "./post-image": "./post-image.ts",
     "./registry": "./registry.ts",
-    "./types": "./types.ts"
-  },
-  "scripts": {
-    "check": "tsx check-content-roundtrip.ts"
+    "./types": "./types.ts",
+    "./release": "./release.ts"
   },
   "dependencies": {
     "zod": "^4.6.7"

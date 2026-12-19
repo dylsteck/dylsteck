@@ -1,28 +1,26 @@
-import { published } from '../content/published.server'
 import { createFileRoute } from '@tanstack/react-router'
-import { socialLinks } from '../lib/constants'
+import { getIndex } from '../content/published.server'
 
 export const Route = createFileRoute('/llms.txt')({
   server: {
     handlers: {
       GET: async () => {
-        const {posts, videos}=await published()
+        const { posts, videos, profile } = await getIndex()
+        const socialLinks = profile?.links ?? []
         try {
           let content = `# Dylan Steck\n\n`
           content += `This is a directory of content on [dylansteck.com](https://dylansteck.com)\n\n`
 
           content += `## Pages\n\n`
-          content += `- [Homepage](/) - Dylan Steck, Engineer at Coinbase\n`
+          content += `- [Homepage](/) - ${profile?.title}, ${profile?.role}\n`
           content += `- [RSS Feed](/rss) - RSS feed\n\n`
 
-          const blogPosts = posts.sort((a, b) =>
-            a.slug.localeCompare(b.slug)
-          )
+          const blogPosts = [...posts].sort((a, b) => a.slug.localeCompare(b.slug))
           if (blogPosts.length > 0) {
             content += `## Blog Posts\n\n`
             content += `> For agents: Append \`.md\` to any blog post URL (e.g. \`/blog/agentic-workspaces.md\`), or use \`curl -H "Accept: text/markdown"\`, to receive markdown content.\n\n`
             blogPosts.forEach((post) => {
-              content += `- [${post.metadata.title}](/blog/${post.slug})\n`
+              content += `- [${post.title}](/blog/${post.slug})\n`
             })
             content += `\n`
           }
@@ -40,7 +38,7 @@ export const Route = createFileRoute('/llms.txt')({
           content += `\n`
 
           content += `## About\n\n`
-          content += `Dylan Steck is an engineer at [Coinbase](https://www.coinbase.com), focused on building products onchain that give people more agency.\n`
+          content += `${profile?.about ?? ''}\n`
 
           return new Response(content, {
             headers: {

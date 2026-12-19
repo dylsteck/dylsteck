@@ -1,6 +1,6 @@
 ---
 name: dylsteck-component
-description: Build or refine a reusable React article component in the dylsteck pnpm workspace, including Studio insertion and editing, public rendering, and Markdown. Use for new embeds, recap formats, interactive blocks, or variants of existing components. Ordinary post edits and site navigation are separate tasks.
+description: Build or refine a reusable React article component in the dylsteck Bun workspace, including Studio insertion and editing, public rendering, and Markdown. Use for new embeds, recap formats, interactive blocks, or variants of existing components. Ordinary post edits and site navigation are separate tasks.
 ---
 
 # Build a Studio component
@@ -21,7 +21,7 @@ Read the root AGENTS.md. Work from the workspace root. Start with the desired re
 
 ## Verify
 
-Add a focused test in apps/studio/tests with a real public fixture, plus invalid input and old-data coverage. Run `pnpm test`, `pnpm check:content`, `pnpm studio:build`, `pnpm build`, then `pnpm typecheck`. The site build generates the route tree.
+Add a focused test in apps/studio/tests with a synthetic fixture, plus invalid input and old-data coverage. Run `bun run test`, `bun run check:content`, `bun run studio:build`, `bun run build`, then `bun run typecheck`. The site build generates the route tree. Check both the static export and the Worker when changing how a block loads data.
 
 Verify the same labeled card appears in the Components sidebar and the / picker in light and dark modes. Check that selecting either card inserts the intended preset. Check editing, autosave and reload, desktop and narrow previews, Markdown and any shared references. Use a disposable local draft or isolated Wrangler state. Leave existing drafts and production content untouched. Follow the repo's runtime checks when applicable.
 

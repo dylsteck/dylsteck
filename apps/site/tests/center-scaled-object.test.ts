@@ -1,3 +1,4 @@
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 import { describe, expect, test } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { Box3, BoxGeometry, Group, Mesh, MeshBasicMaterial, Vector3 } from 'three'
@@ -17,7 +18,10 @@ describe('centerScaledObject', () => {
   test('puts a bottom-origin model on the origin after scaling', () => {
     const group = new Group()
     const height = 1.8226943016052246
-    const mesh = new Mesh(new BoxGeometry(1.4270707368850708, height, 0.5044311881065369), new MeshBasicMaterial())
+    const mesh = new Mesh(
+      new BoxGeometry(1.4270707368850708, height, 0.5044311881065369),
+      new MeshBasicMaterial(),
+    )
     mesh.position.y = height / 2
     group.add(mesh)
 
@@ -32,7 +36,9 @@ describe('centerScaledObject', () => {
 
   test('centers the DS monogram inside the large logo camera', async () => {
     const bytes = readFileSync(new URL('../public/models/ds-grey.glb', import.meta.url))
-    const gltf = await new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength), '')
+    const gltf = await new GLTFLoader()
+      .setMeshoptDecoder(MeshoptDecoder)
+      .parseAsync(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength), '')
     const scene = gltf.scene.clone(true)
 
     centerScaledObject(scene, 2.5)

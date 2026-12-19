@@ -11,6 +11,8 @@ const GalleryItem: React.FC<GalleryItemProps> = ({ item }) => {
     <a href={item.url} target="_blank" rel="noopener noreferrer">
       <div className="relative w-full aspect-video rounded-lg overflow-hidden shadow-lg cursor-pointer hover:scale-105 transition-transform">
         <img
+          loading="lazy"
+          decoding="async"
           src={item.imageUrl}
           alt={item.title}
           className="w-full h-full object-cover rounded-lg"
